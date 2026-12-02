@@ -1,11 +1,11 @@
 const impactViewerFlowHtml = htm.bind(React.createElement);
 
-function impactViewerFlowLegend(names, editedCount) {
+function impactViewerFlowLegend(names, slots, editedCount) {
     const html = impactViewerFlowHtml;
     return html`<ul className="impact-viewer__flow__legend">
         ${editedCount > 0 ? html`<li className="impact-viewer__flow__legend-edited"><span className="impact-viewer__flow__swatch impact-viewer__flow__swatch--edited"></span><strong>code changes</strong></li>` : null}
         ${names.map((name, index) => html`<li key=${index}>
-        <span className="impact-viewer__flow__swatch" style=${{ background: `var(--series-${ImpactViewerFlowDataMirror.slot(index)})` }}></span>${name}</li>`)}</ul>`;
+        <span className="impact-viewer__flow__swatch" style=${{ background: `var(--series-${slots[index]})` }}></span>${name}</li>`)}</ul>`;
 }
 
 function impactViewerFlowTable(rows) {
@@ -73,7 +73,7 @@ function ImpactViewerFlowView({ mirror, error, index = 0, compact = false, onPag
             ${ui.canExpand ? html`<button className="impact-viewer__flow__button" type="button" onClick=${onExpand} data-ui-id=${`flow.${index}.expand`}>show all ${ui.nodeCount} nodes</button>` : null}
             ${ui.canCollapse ? html`<button className="impact-viewer__flow__button" type="button" onClick=${onCollapse} data-ui-id=${`flow.${index}.collapse`}>show counts only</button>` : null}
         </header>
-        ${impactViewerFlowLegend(ui.columnNames, ui.editedCount)}
+        ${impactViewerFlowLegend(ui.columnNames, ui.columnSlots, ui.editedCount)}
         ${ui.unlinkedCount > 0 ? html`<p className="impact-viewer__flow__note">${ui.unlinkedCount} ${ui.unlinkedCount === 1 ? 'node has' : 'nodes have'} no link and ${ui.unlinkedCount === 1 ? 'is' : 'are'} in the table only${ui.drawable ? '' : ': nothing to draw'}.</p>` : null}
         ${error ? html`<p className="impact-viewer__flow__error" role="alert">the chart cannot be drawn: ${error}. Use the table.</p>` : null}
         ${body}

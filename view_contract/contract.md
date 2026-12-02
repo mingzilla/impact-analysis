@@ -73,6 +73,7 @@ method[]            { title, columns[], rows[][] }  the folded "how this was bui
 flows[]                                        a chart with no node is left out; [] when no chart has one
     title           string                          e.g. "REST apis"
     columns[]       string                          ordered, left to right, 1 to 8 (the palette has 8 column colours)
+    color_slots[]   integer 1 to 8, optional        one palette slot per column, in the order of columns: the same slot gives the same column colour in every chart. Absent: the colour follows the position of the column
     nodes[]         { id, type, label, edited, page }
         type        string                          one of columns
         edited      boolean                         the change touched this thing (edited, added or removed)
@@ -132,6 +133,8 @@ Each fixture is one case. The expected result is what a check of the contract an
 | `missing_page_flow.json` | `pages[0].flow` missing | names `pages[0].flow` |
 | `empty_chain.json`, `one_item_chain.json` | a trace chain with 0 or 1 items | names `pages[0].trace[0]` |
 | `too_many_columns.json` | a chart with 9 columns | names `flows[0].columns` |
+| `color_slots.json` | every chart has `color_slots`, one per column | draws, the colors follow the slots |
+| `bad_color_slots_length.json`, `bad_color_slots_value.json` | `color_slots` with one slot for a chart of more columns; a slot of 9 | names `flows[0].color_slots`, `flows[0].color_slots[0]` |
 | `duplicate_link.json`, `duplicate_column.json` | a repeated link; a repeated column name | names `flows[0].links[9]`, `flows[0].columns` |
 | `backward_link.json` | a link from the last column to the first | names `flows[0].links[9]` |
 | `missing_field.json` | `pages[0].apis` missing | names `pages[0].apis` |

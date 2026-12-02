@@ -176,6 +176,16 @@ test('column colours come from the palette slots, in order, never cycled past th
     assert.deepStrictEqual([0, 1, 2, 3, 7, 8, 20].map(Mirror.slot), [1, 2, 3, 4, 8, 8, 8]);
 });
 
+test('color_slots give a column its slot in the chart and in the legend, and absent slots follow the position', () => {
+    const f = { ...chart('small'), color_slots: [] };
+    f.color_slots = f.columns.map((_, i) => 8 - i);
+    const mirror = Mirror.from(f, new Temp());
+    assert.deepStrictEqual(mirror.uiState.columnSlots, f.color_slots);
+    assert.deepStrictEqual(mirror.series.nodes.map((n) => n.slot), f.nodes.map((n) => f.color_slots[f.columns.indexOf(n.type)]));
+    const plain = Mirror.from(chart('small'), new Temp());
+    assert.deepStrictEqual(plain.uiState.columnSlots, plain.uiState.columnNames.map((_, i) => i + 1));
+});
+
 test('the table view lists every column with its count, its edited count and the first items', () => {
     const mirror = Mirror.from(chart('scale'), new Temp(false, true));
     assert.strictEqual(mirror.uiState.tableRows.length, 4);

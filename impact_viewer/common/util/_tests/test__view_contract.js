@@ -5,7 +5,7 @@ const path = require('node:path');
 const ViewContract = require('../view_contract.js');
 
 const FIXTURES = path.join(__dirname, '..', '..', '..', '..', 'view_contract', 'fixtures');
-const VALID = ['small', 'predicted', 'sparse_page', 'empty', 'hub', 'scale', 'hostile', 'chart_shapes', 'page_flow_no_chain'];
+const VALID = ['small', 'predicted', 'sparse_page', 'empty', 'hub', 'scale', 'hostile', 'chart_shapes', 'page_flow_no_chain', 'color_slots'];
 const FIRST_PROBLEM = {
     unsupported: 'contract',
     missing_field: 'pages[0].apis',
@@ -18,6 +18,8 @@ const FIRST_PROBLEM = {
     duplicate_link: 'flows[0].links[9]',
     duplicate_column: 'flows[0].columns',
     too_many_columns: 'flows[0].columns',
+    bad_color_slots_length: 'flows[0].color_slots',
+    bad_color_slots_value: 'flows[0].color_slots[0]',
     version_2: 'contract',
     version_3: 'contract',
     version_4: 'contract',

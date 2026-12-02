@@ -12,6 +12,8 @@ def _text_or_null(): return ("text_or_null",)
 def _enum(*values): return ("enum", values)
 def _list(item, minimum=0, maximum=None): return ("list", item, minimum, maximum)
 def _obj(**fields): return ("obj", fields)
+def _optional(spec): return ("optional", spec)
+def _int(minimum, maximum): return ("int", minimum, maximum)
 
 
 FLOW = _obj(
@@ -19,6 +21,7 @@ FLOW = _obj(
     columns=_list(_text(), 1, 8),
     nodes=_list(_obj(id=_text(), type=_text(), label=_text(), edited=_bool(), page=_text_or_null())),
     links=_list(_obj(source=_text(), target=_text())),
+    color_slots=_optional(_list(_int(1, 8))),
 )
 
 SPEC = _obj(
@@ -91,7 +94,10 @@ class ViewContract:
                 return
             for name, sub in spec[1].items():
                 child = f"{path}.{name}" if path else name
-                if name not in value:
+                if sub[0] == "optional":
+                    if name in value:
+                        ViewContract.check_shape(sub[1], value[name], child, found)
+                elif name not in value:
                     found.append((child, "is missing"))
                 else:
                     ViewContract.check_shape(sub, value[name], child, found)
@@ -108,6 +114,9 @@ class ViewContract:
                 found.append((path, f"must have at most {spec[3]} items"))
             for index, item in enumerate(value):
                 ViewContract.check_shape(spec[1], item, f"{path}[{index}]", found)
+        elif kind == "int":
+            if isinstance(value, bool) or not isinstance(value, int) or not spec[1] <= value <= spec[2]:
+                found.append((path, f"must be a whole number from {spec[1]} to {spec[2]}"))
         elif kind == "text":
             if not isinstance(value, str):
                 found.append((path, "must be text"))
@@ -148,6 +157,8 @@ class ViewContract:
     def check_flow(chart, where, ids, of_page, found):
         if len(set(chart["columns"])) != len(chart["columns"]):
             found.append((f"{where}.columns", "must be unique"))
+        if "color_slots" in chart and len(chart["color_slots"]) != len(chart["columns"]):
+            found.append((f"{where}.color_slots", "must have one slot per column"))
         nodes = {}
         seen_links = set()
         for index, node in enumerate(chart["nodes"]):

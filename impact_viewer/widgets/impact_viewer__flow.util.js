@@ -21,6 +21,10 @@ class ImpactViewerFlowDataMirror extends DataMirror {
         return Math.min(column, ImpactViewerFlowDataMirror.MAX_SLOTS - 1) + 1;
     }
 
+    static slots(flow) {
+        return flow.color_slots || flow.columns.map((_, index) => ImpactViewerFlowDataMirror.slot(index));
+    }
+
     static columnOf(flow, node) {
         return flow.columns.indexOf(node.type);
     }
@@ -45,15 +49,20 @@ class ImpactViewerFlowDataMirror extends DataMirror {
     }
 
     static fullSeries(flow) {
+        const slots = ImpactViewerFlowDataMirror.slots(flow);
         return {
-            nodes: flow.nodes.map((node) => ({ name: node.id, label: node.label, column: ImpactViewerFlowDataMirror.columnOf(flow, node), edited: node.edited, page: node.page })),
+            nodes: flow.nodes.map((node) => {
+                const column = ImpactViewerFlowDataMirror.columnOf(flow, node);
+                return { name: node.id, label: node.label, column, slot: slots[column], edited: node.edited, page: node.page };
+            }),
             links: flow.links.map((link) => ({ source: link.source, target: link.target, value: 1 })),
         };
     }
 
     static collapsedSeries(flow, counts) {
+        const slots = ImpactViewerFlowDataMirror.slots(flow);
         return {
-            nodes: flow.columns.map((column, index) => ({ name: `column:${index}`, label: `${column} (${counts[index]})`, column: index, edited: false, page: null })).filter((node) => counts[node.column] > 0),
+            nodes: flow.columns.map((column, index) => ({ name: `column:${index}`, label: `${column} (${counts[index]})`, column: index, slot: slots[index], edited: false, page: null })).filter((node) => counts[node.column] > 0),
             links: ImpactViewerFlowDataMirror.columnLinks(flow).map((link) => ({ source: `column:${link.from}`, target: `column:${link.to}`, value: link.value })),
         };
     }
@@ -108,7 +117,7 @@ class ImpactViewerFlowDataMirror extends DataMirror {
                     page: node.page,
                     depth: node.column,
                     edited: node.edited,
-                    itemStyle: { color: colors.columns[ImpactViewerFlowDataMirror.slot(node.column) - 1], borderColor: node.edited ? colors.edited : colors.surface, borderWidth: node.edited ? 4 : 2 },
+                    itemStyle: { color: colors.columns[node.slot - 1], borderColor: node.edited ? colors.edited : colors.surface, borderWidth: node.edited ? 4 : 2 },
                     label: { fontWeight: node.edited ? 'bold' : 'normal' },
                 })),
                 links: mirror.series.links.map((link) => ({ ...link, sourceText: textOf.get(link.source), targetText: textOf.get(link.target) })),
@@ -125,6 +134,7 @@ class ImpactViewerFlowDataMirror extends DataMirror {
             uiState: {
                 title: flow.title,
                 columnNames: flow.columns,
+                columnSlots: ImpactViewerFlowDataMirror.slots(flow),
                 counts,
                 collapsed,
                 canExpand: collapsed,

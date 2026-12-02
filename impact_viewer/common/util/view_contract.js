@@ -10,9 +10,11 @@ class ViewContract {
     static enumOf(values) { return ['enum', values]; }
     static listOf(item, minimum = 0, maximum = null) { return ['list', item, minimum, maximum]; }
     static objOf(fields) { return ['obj', fields]; }
+    static optional(spec) { return ['optional', spec]; }
+    static int(minimum, maximum) { return ['int', minimum, maximum]; }
 
     static spec() {
-        const { text, bool, textOrNull, enumOf, listOf, objOf } = ViewContract;
+        const { text, bool, textOrNull, enumOf, listOf, objOf, optional, int } = ViewContract;
         const rowFields = Object.fromEntries(ViewContract.ROW_KEYS.map((key) => [key, text()]));
         const coverage = () => enumOf(ViewContract.YES_NO_UNKNOWN);
         const flow = () => objOf({
@@ -20,6 +22,7 @@ class ViewContract {
             columns: listOf(text(), 1, 8),
             nodes: listOf(objOf({ id: text(), type: text(), label: text(), edited: bool(), page: textOrNull() })),
             links: listOf(objOf({ source: text(), target: text() })),
+            color_slots: optional(listOf(int(1, 8))),
         });
         return objOf({
             contract: enumOf(['5']),
@@ -85,7 +88,9 @@ class ViewContract {
             }
             for (const [name, sub] of Object.entries(spec[1])) {
                 const child = path ? `${path}.${name}` : name;
-                if (!(name in value)) found.push([child, 'is missing']);
+                if (sub[0] === 'optional') {
+                    if (name in value) ViewContract.checkShape(sub[1], value[name], child, found);
+                } else if (!(name in value)) found.push([child, 'is missing']);
                 else ViewContract.checkShape(sub, value[name], child, found);
             }
         } else if (kind === 'obj_or_null') {
@@ -98,6 +103,8 @@ class ViewContract {
             if (value.length < spec[2]) found.push([path, `must have at least ${spec[2]} items`]);
             if (spec[3] !== null && value.length > spec[3]) found.push([path, `must have at most ${spec[3]} items`]);
             value.forEach((item, index) => ViewContract.checkShape(spec[1], item, `${path}[${index}]`, found));
+        } else if (kind === 'int') {
+            if (!Number.isInteger(value) || value < spec[1] || value > spec[2]) found.push([path, `must be a whole number from ${spec[1]} to ${spec[2]}`]);
         } else if (kind === 'bool') {
             if (typeof value !== 'boolean') found.push([path, 'must be true or false']);
         } else if (kind === 'text') {
@@ -133,6 +140,7 @@ class ViewContract {
 
     static checkFlow(chart, where, ids, ofPage, found) {
         if (new Set(chart.columns).size !== chart.columns.length) found.push([`${where}.columns`, 'must be unique']);
+        if ('color_slots' in chart && chart.color_slots.length !== chart.columns.length) found.push([`${where}.color_slots`, 'must have one slot per column']);
         const nodes = new Map();
         const seenLinks = new Set();
         chart.nodes.forEach((node, index) => {
