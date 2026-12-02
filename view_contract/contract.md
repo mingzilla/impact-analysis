@@ -16,7 +16,7 @@ description: the view file the page draws - version 5
 - [ORDER] shape errors come first, in file order. References (ids, node ids, symbol and level) are checked only when the shape is clean, in file order. The first problem found is the one named.
 - [EXTRA] a field the shape does not list is ignored.
 - [NUMBERS] a whole number is written without a decimal point or an exponent. `NaN` and `Infinity` are not JSON and are refused. The python check refuses `1.0`; the page cannot tell `1.0` from `1`, so it accepts it
-- [CHECKED] the page checks shape, types, lists of values, unique page ids, that every id in `tests` and `flows` is known, that every page has its `flow` and the `page` of its nodes is null, unique node ids in a chart (the charts of `flows` and the flow of each page), that a node `type` is one of its chart's `columns`, that a chart has 1 to 8 columns, that column names are unique in a chart, that no link is repeated, that every link goes to a later column, and that `symbol` is null exactly when `level` is `file`. It does not check that `page` is set exactly on the nodes of the last column: that is the writer's rule. It does not check that a `label`, a `row` cell or a count agrees with the lists. Those are the writer's.
+- [CHECKED] the page checks shape, types, lists of values, unique page ids, that every id in `tests` and `flows` is known, that every page has its `flow` and the `page` of its nodes is null, unique node ids in a flow (the flows of `flows` and the flow of each page), that a node `type` is one of its flow's `columns`, that a flow has 1 to 8 columns, that column names are unique in a flow, that no link is repeated, that every link goes to a later column, and that `symbol` is null exactly when `level` is `file`. It does not check that `page` is set exactly on the nodes of the last column: that is the writer's rule. It does not check that a `label`, a `row` cell or a count agrees with the lists. Those are the writer's.
 - [PAGE FLOW] each page has its own `flow`, checked as an entry of `flows` (unique columns, one to eight, a node `type` is one of the columns, unique node ids, a link goes to a later column and is not repeated), and `page` is null on every one of its nodes. A page with no chain has a flow of its own node and its automation nodes, linked page to feature; the page shows its tables for it, because there is no change to follow. The writer makes the flow, and its lists agree with the lists of the page (a rule of the writer, not checked)
 - [NEW SHAPE] a change of shape is a new `contract` version.
 
@@ -60,7 +60,7 @@ pages[]             in the order of the left list (alphabetical by name, set by 
         coverage    "yes" | "no" | "unknown"
         tests[]     string
     trace[]         [ { kind, label, note } ]       one chain per item, changed thing first, page last, at least 2 items; note is string | null, shown beside the label
-    flow            { title, columns[], nodes[], links[] }    the chart of this page, always present, the shape of one entry of `flows`; the columns are normally changed files, apis, components, page, automation; `page` is null on every node
+    flow            { title, columns[], nodes[], links[] }    the page flow, always present, the shape of one entry of `flows`; the columns are normally changed files, apis, components, page, automation; `page` is null on every node
 tests
     api[]           { name, apis[], pages[], command, note }
     api_command     string | null                   one command that runs all of them
@@ -70,16 +70,16 @@ tests
     automation_note string | null                   what the one command leaves out, e.g. "4 features have no tag and are not in it"
                     pages[] are page ids. command is string | null. note is string | null and says why a command is null
 method[]            { title, columns[], rows[][] }  the folded "how this was built" tables, all text
-flows[]                                        a chart with no node is left out; [] when no chart has one
+flows[]                                        a flow with no node is left out; [] when no flow has one
     title           string                          e.g. "REST apis"
     columns[]       string                          ordered, left to right, 1 to 8 (the palette has 8 column colours)
-    color_slots[]   integer 1 to 8, optional        one palette slot per column, in the order of columns: the same slot gives the same column colour in every chart. Absent: the colour follows the position of the column
+    color_slots[]   integer 1 to 8, optional        one palette slot per column, in the order of columns: the same slot gives the same column colour in every flow. Absent: the colour follows the position of the column
     nodes[]         { id, type, label, edited, page, title? }
         type        string                          one of columns
         edited      boolean                         the change touched this thing (edited, added or removed)
-        title       string, optional                the finished hover text of the node: the file or class, then the declarations known for it (`ProjectBurnController.cs projectBurn, saveBurn`). Absent: the hover is the label. A link hover is the titles of its two nodes
+        title       string, optional                the node title, the finished text shown when the reader hovers over the node: the file or class, then the declarations known for it (`ProjectBurnController.cs projectBurn, saveBurn`). Absent: the hover is the label. A link hover is the titles of its two nodes
         page        string | null                   a page id on nodes of the last column, otherwise null
-    links[]         { source, target }              ids of nodes; a link goes from an earlier column to a later one, so a chart has no cycle
+    links[]         { source, target }              ids of nodes; a link goes from an earlier column to a later one, so a flow has no cycle
 ```
 
 ## Writer inputs
@@ -118,11 +118,11 @@ Each fixture is one case. The expected result is what a check of the contract an
 |---|---|---|
 | `small.json` | widget data, not writer output: 3 pages, mixed coverage, test cells that a real writer cannot give yet | draws everything |
 | `predicted.json` | `badge: predicted` with pages, `added` and `removed` rows | draws, predicted style |
-| `chart_shapes.json` | a chart with one column, and a chart with a column that has no node | draws both charts |
+| `chart_shapes.json` | a flow with one column, and a flow with a column that has no node | draws both flows |
 | `sparse_page.json` | a page with empty `changed_files`, `apis`, `components`, `trace`, `automation`; a test with `pages: []`; an api test and an automation test with a null command and a note | draws "none" sections |
 | `empty.json` | nothing reached | draws the overview, "none" for pages |
 | `hub.json` | 40 changed files on one page | cap shows the first rows and "+k more" |
-| `scale.json` | 300 pages, 400 tests, 300 changed files on a page, long and non-ASCII names, one big chart of 1060 nodes and a small one | draws within a second; the big chart collapses to counts |
+| `scale.json` | 300 pages, 400 tests, 300 changed files on a page, long and non-ASCII names, one big flow of 1060 nodes and a small one | draws within a second; the big chart collapses to counts |
 | `hostile.json` | markup in every text field (the name of an environment included), `javascript:` and `data:` links, and one good `https` link | no element made from data; only the good link is a link |
 | `unsupported.json` | `contract: "6"`; a view of any other version is refused the same way | "unsupported contract" |
 | `version_2.json` | `contract: "2"`, a view of an older version | "unsupported contract" |
@@ -133,11 +133,11 @@ Each fixture is one case. The expected result is what a check of the contract an
 | `page_flow_page_set.json` | a node of the flow of a page that has a `page` | names `pages[0].flow.nodes[0].page` |
 | `missing_page_flow.json` | `pages[0].flow` missing | names `pages[0].flow` |
 | `empty_chain.json`, `one_item_chain.json` | a trace chain with 0 or 1 items | names `pages[0].trace[0]` |
-| `too_many_columns.json` | a chart with 9 columns | names `flows[0].columns` |
+| `too_many_columns.json` | a flow with 9 columns | names `flows[0].columns` |
 | `title.json` | a node with a `title` | draws, the hover is the title |
 | `bad_title.json` | a `title` that is not text | names `flows[0].nodes[0].title` |
-| `color_slots.json` | every chart has `color_slots`, one per column | draws, the colors follow the slots |
-| `bad_color_slots_length.json`, `bad_color_slots_value.json` | `color_slots` with one slot for a chart of more columns; a slot of 9 | names `flows[0].color_slots`, `flows[0].color_slots[0]` |
+| `color_slots.json` | every flow has `color_slots`, one per column | draws, the colours follow the slots |
+| `bad_color_slots_length.json`, `bad_color_slots_value.json` | `color_slots` with one slot for a flow of more columns; a slot of 9 | names `flows[0].color_slots`, `flows[0].color_slots[0]` |
 | `duplicate_link.json`, `duplicate_column.json` | a repeated link; a repeated column name | names `flows[0].links[9]`, `flows[0].columns` |
 | `backward_link.json` | a link from the last column to the first | names `flows[0].links[9]` |
 | `missing_field.json` | `pages[0].apis` missing | names `pages[0].apis` |

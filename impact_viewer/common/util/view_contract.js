@@ -135,22 +135,22 @@ class ViewContract {
                 });
             });
         }
-        data.flows.forEach((chart, chartIndex) => ViewContract.checkFlow(chart, `flows[${chartIndex}]`, seen, false, found));
+        data.flows.forEach((flow, flowIndex) => ViewContract.checkFlow(flow, `flows[${flowIndex}]`, seen, false, found));
     }
 
-    static checkFlow(chart, where, ids, ofPage, found) {
-        if (new Set(chart.columns).size !== chart.columns.length) found.push([`${where}.columns`, 'must be unique']);
-        if ('color_slots' in chart && chart.color_slots.length !== chart.columns.length) found.push([`${where}.color_slots`, 'must have one slot per column']);
+    static checkFlow(flow, where, ids, ofPage, found) {
+        if (new Set(flow.columns).size !== flow.columns.length) found.push([`${where}.columns`, 'must be unique']);
+        if ('color_slots' in flow && flow.color_slots.length !== flow.columns.length) found.push([`${where}.color_slots`, 'must have one slot per column']);
         const nodes = new Map();
         const seenLinks = new Set();
-        chart.nodes.forEach((node, index) => {
+        flow.nodes.forEach((node, index) => {
             if (nodes.has(node.id)) found.push([`${where}.nodes[${index}].id`, 'duplicate node id']);
             nodes.set(node.id, node);
-            if (!chart.columns.includes(node.type)) found.push([`${where}.nodes[${index}].type`, 'is not one of columns']);
+            if (!flow.columns.includes(node.type)) found.push([`${where}.nodes[${index}].type`, 'is not one of columns']);
             if (ofPage && node.page !== null) found.push([`${where}.nodes[${index}].page`, 'must be null in the flow of a page']);
             else if (!ofPage && node.page !== null && !ids.has(node.page)) found.push([`${where}.nodes[${index}].page`, `unknown page id ${JSON.stringify(node.page)}`]);
         });
-        chart.links.forEach((link, index) => {
+        flow.links.forEach((link, index) => {
             const pair = JSON.stringify([link.source, link.target]);
             if (seenLinks.has(pair)) found.push([`${where}.links[${index}]`, 'is repeated']);
             seenLinks.add(pair);
@@ -158,8 +158,8 @@ class ViewContract {
                 if (!nodes.has(link[end])) found.push([`${where}.links[${index}].${end}`, `unknown node id ${JSON.stringify(link[end])}`]);
             }
             if (nodes.has(link.source) && nodes.has(link.target)) {
-                const from = chart.columns.indexOf(nodes.get(link.source).type);
-                const to = chart.columns.indexOf(nodes.get(link.target).type);
+                const from = flow.columns.indexOf(nodes.get(link.source).type);
+                const to = flow.columns.indexOf(nodes.get(link.target).type);
                 if (from >= 0 && to >= 0 && from >= to) found.push([`${where}.links[${index}]`, 'must go to a later column']);
             }
         });

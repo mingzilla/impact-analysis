@@ -150,28 +150,28 @@ class ViewContract:
                 for slot, page_id in enumerate(test["pages"]):
                     if page_id not in ids:
                         found.append((f"tests.{group}[{index}].pages[{slot}]", f"unknown page id {json.dumps(page_id)}"))
-        for chart_index, chart in enumerate(data["flows"]):
-            ViewContract.check_flow(chart, f"flows[{chart_index}]", ids, False, found)
+        for flow_index, flow in enumerate(data["flows"]):
+            ViewContract.check_flow(flow, f"flows[{flow_index}]", ids, False, found)
 
     @staticmethod
-    def check_flow(chart, where, ids, of_page, found):
-        if len(set(chart["columns"])) != len(chart["columns"]):
+    def check_flow(flow, where, ids, of_page, found):
+        if len(set(flow["columns"])) != len(flow["columns"]):
             found.append((f"{where}.columns", "must be unique"))
-        if "color_slots" in chart and len(chart["color_slots"]) != len(chart["columns"]):
+        if "color_slots" in flow and len(flow["color_slots"]) != len(flow["columns"]):
             found.append((f"{where}.color_slots", "must have one slot per column"))
         nodes = {}
         seen_links = set()
-        for index, node in enumerate(chart["nodes"]):
+        for index, node in enumerate(flow["nodes"]):
             if node["id"] in nodes:
                 found.append((f"{where}.nodes[{index}].id", "duplicate node id"))
             nodes[node["id"]] = node
-            if node["type"] not in chart["columns"]:
+            if node["type"] not in flow["columns"]:
                 found.append((f"{where}.nodes[{index}].type", "is not one of columns"))
             if of_page and node["page"] is not None:
                 found.append((f"{where}.nodes[{index}].page", "must be null in the flow of a page"))
             elif not of_page and node["page"] is not None and node["page"] not in ids:
                 found.append((f"{where}.nodes[{index}].page", f"unknown page id {json.dumps(node['page'])}"))
-        for index, link in enumerate(chart["links"]):
+        for index, link in enumerate(flow["links"]):
             pair = (link["source"], link["target"])
             if pair in seen_links:
                 found.append((f"{where}.links[{index}]", "is repeated"))
@@ -181,5 +181,5 @@ class ViewContract:
                     found.append((f"{where}.links[{index}].{end}", f"unknown node id {json.dumps(link[end])}"))
             if link["source"] in nodes and link["target"] in nodes:
                 source, target = nodes[link["source"]]["type"], nodes[link["target"]]["type"]
-                if source in chart["columns"] and target in chart["columns"] and chart["columns"].index(source) >= chart["columns"].index(target):
+                if source in flow["columns"] and target in flow["columns"] and flow["columns"].index(source) >= flow["columns"].index(target):
                     found.append((f"{where}.links[{index}]", "must go to a later column"))
