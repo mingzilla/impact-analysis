@@ -23,6 +23,7 @@ FIRST_PROBLEM = {
     "too_many_columns": "flows[0].columns",
     "version_2": "contract",
     "version_3": "contract",
+    "version_4": "contract",
     "missing_page_flow": "pages[0].flow",
     "bad_page_flow": "pages[0].flow.links[11]",
     "page_flow_page_set": "pages[0].flow.nodes[0].page",
@@ -67,8 +68,20 @@ class TestViewContract(unittest.TestCase):
             del page["flow"]
         self.assertEqual([path for path, _ in ViewContract.problems(data)], [f"pages[{i}].flow" for i in range(len(data["pages"]))])
 
+    def test_the_environments_of_a_page_are_checked(self):
+        for path, change in (
+            ("pages[0].environments", lambda page: page.pop("environments")),
+            ("pages[0].environments[0].name", lambda page: page["environments"][0].update(name=5)),
+            ("pages[0].environments[0].url", lambda page: page["environments"][0].update(url=None)),
+            ("pages[0].environments[1].link", lambda page: page["environments"][1].update(link=5)),
+        ):
+            data = load("small")
+            change(data["pages"][0])
+            with self.subTest(path):
+                self.assertEqual(ViewContract.first(data)[0], path)
+
     def test_only_the_current_version_is_read(self):
-        for version in ("1", "2", "3", "5", 4):
+        for version in ("1", "2", "3", "4", "6", 5):
             data = load("small")
             data["contract"] = version
             with self.subTest(version):

@@ -75,11 +75,12 @@ class ViewMarkdown:
 
     @staticmethod
     def page(page):
-        out = [f"## Page: {page['name']}", "", f"- id: {page['id']}", f"- routes: {', '.join(page['urls'])}", f"- link: {page['link'] or 'none'}", f"- automation coverage: {page['coverage']}", ""]
+        out = [f"## Page: {page['name']}", "", f"- id: {page['id']}", f"- routes: {', '.join(page['urls'])}", f"- automation coverage: {page['coverage']}", ""]
         out += ["### Changed files", ""] + ViewMarkdown.table(["file", "change", "level"], [[c["label"], c["change"], c["level_label"]] for c in page["changed_files"]]) + [""]
         out += ["### Apis", ""] + ViewMarkdown.table(["api", "coverage", "tests"], [[a["name"], a["coverage"], ", ".join(a["tests"])] for a in page["apis"]]) + [""]
         out += ["### Components (where to check on the page)", ""] + ViewMarkdown.table(["component", "coverage", "tests"], [[c["name"], c["coverage"], ", ".join(c["tests"])] for c in page["components"]]) + [""]
         out += ["### Automation features", ""] + ViewMarkdown.table(["feature", "reason"], [[a["name"], a["reason"]] for a in page["automation"]]) + [""]
+        out += ["### Open in", ""] + ViewMarkdown.table(["name", "url"], [[e["name"], e["url"]] for e in page["environments"]]) + [""] if page["environments"] else []
         out += ["### Chains (changed thing to page)", ""]
         out += [f"{number}. " + " -> ".join(ViewMarkdown.hop(item) for item in chain) for number, chain in enumerate(page["trace"], 1)] or ["none"]
         return out + [""]

@@ -17,7 +17,10 @@
 
 .impact-viewer__page-detail__title { margin: 0; font-size: 20px; }
 .impact-viewer__page-detail__routes { color: var(--mute); font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
-.impact-viewer__page-detail__open { color: var(--accent); text-decoration: none; border: 1px solid var(--accent); border-radius: 4px; padding: 0 8px; font-size: 12px; }
+.impact-viewer__page-detail__environment { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.impact-viewer__page-detail__environment-url { overflow-wrap: anywhere; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+a.impact-viewer__page-detail__environment-url { color: var(--accent); }
+.impact-viewer__page-detail__environment-copy { display: inline-flex; align-items: baseline; gap: 6px; flex-shrink: 0; }
 .impact-viewer__page-detail__coverage-label { margin-left: auto; color: var(--mute); }
 
 .impact-viewer__page-detail__coverage { font-weight: 600; }
@@ -50,3 +53,4 @@
 .impact-viewer__page-detail__trace-section { margin-top: 16px; }
 .impact-viewer__page-detail__trace-summary { cursor: pointer; font-weight: 600; }
 .impact-viewer__page-detail__tables { display: block; }
+.impact-viewer__page-detail__copy { font: inherit; font-size: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--ink); cursor: pointer; }

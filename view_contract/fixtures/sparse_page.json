@@ -1,5 +1,5 @@
 {
-  "contract": "4",
+  "contract": "5",
   "badge": "actual",
   "badge_label": "actual changes",
   "title": "Change 0001 · small fixture",
@@ -29,7 +29,7 @@
       "id": "invoices",
       "name": "Invoices",
       "url": "/invoices",
-      "link": null,
+      "environments": [],
       "coverage": "no",
       "row": {
         "apis": "0",
@@ -70,7 +70,13 @@
       "id": "orders",
       "name": "Orders",
       "url": "/orders",
-      "link": "https://example.test/orders",
+      "environments": [
+        {
+          "name": "first",
+          "url": "https://example.test/orders",
+          "link": "https://example.test/orders"
+        }
+      ],
       "coverage": "no",
       "row": {
         "apis": "1",
@@ -179,7 +185,7 @@
       "id": "reports",
       "name": "Reports",
       "url": "/reports",
-      "link": null,
+      "environments": [],
       "coverage": "yes",
       "row": {
         "apis": "1",

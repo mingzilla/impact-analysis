@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 require('./load_app_classes.js');
 Object.assign(globalThis, require('../../widgets/impact_viewer__overview__tests.util.js'));
-const Dom = require('../../widgets/impact_viewer__overview__tests__dom.js');
+const Dom = require('../../widgets/impact_viewer__copy__dom.js');
 
 const view = (name) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'view_contract', 'fixtures', `${name}.json`), 'utf8'));
 const mirrorOf = (data, done = '', how = '') => ImpactViewerOverviewTestsDataMirror.from(ImpactViewerOverviewTestsGuard.fromDeps([data.tests, data.pages, new ImpactViewerOverviewTestsTempData(done, how)]));

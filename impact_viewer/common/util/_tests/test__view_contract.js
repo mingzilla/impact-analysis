@@ -20,6 +20,7 @@ const FIRST_PROBLEM = {
     too_many_columns: 'flows[0].columns',
     version_2: 'contract',
     version_3: 'contract',
+    version_4: 'contract',
     missing_page_flow: 'pages[0].flow',
     bad_page_flow: 'pages[0].flow.links[11]',
     page_flow_page_set: 'pages[0].flow.nodes[0].page',
@@ -40,6 +41,14 @@ test('every fixture is listed', () => {
     assert.deepStrictEqual([...files].sort(), [...listed].sort());
 });
 
+test('the environments of a page are checked', () => {
+    const run = (change) => { const data = load('small'); change(data.pages[0]); return ViewContract.first(data)[0]; };
+    assert.strictEqual(run((page) => { delete page.environments; }), 'pages[0].environments');
+    assert.strictEqual(run((page) => { page.environments[0].name = 5; }), 'pages[0].environments[0].name');
+    assert.strictEqual(run((page) => { page.environments[0].url = null; }), 'pages[0].environments[0].url');
+    assert.strictEqual(run((page) => { page.environments[1].link = 5; }), 'pages[0].environments[1].link');
+});
+
 test('edited must be a boolean', () => {
     const data = load('small');
     data.flows[0].nodes[0].edited = 'yes';
@@ -53,6 +62,6 @@ test('the flow of a page is checked as a chart, and the old versions are refused
     assert.strictEqual(run((f) => { f.nodes.push({ ...f.nodes[0] }); })[0], `pages[0].flow.nodes[${load('small').pages[0].flow.nodes.length}].id`);
     assert.strictEqual(run((f) => { f.nodes[0].type = 'nowhere'; })[0], 'pages[0].flow.nodes[0].type');
     assert.strictEqual(run((f) => { delete f.nodes; })[0], 'pages[0].flow.nodes');
-    for (const version of ['1', '2', '3', '5', 4]) assert.strictEqual(run((f, data) => { data.contract = version; })[0], 'contract', String(version));
+    for (const version of ['1', '2', '3', '4', '6', 5]) assert.strictEqual(run((f, data) => { data.contract = version; })[0], 'contract', String(version));
 });
 

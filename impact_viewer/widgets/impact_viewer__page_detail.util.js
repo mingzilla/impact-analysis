@@ -1,26 +1,44 @@
 class ImpactViewerPageDetailTempData {
-    constructor(open = [], view = 'chart') {
+    constructor(open = [], view = 'chart', copiedKey = '', copiedHow = '') {
         this.open = Object.freeze([...open]);
         this.view = view;
+        this.copiedKey = copiedKey;
+        this.copiedHow = copiedHow;
         Object.freeze(this);
     }
 
     toggled(section) {
-        return new ImpactViewerPageDetailTempData(this.open.includes(section) ? this.open.filter((item) => item !== section) : [...this.open, section], this.view);
+        return new ImpactViewerPageDetailTempData(this.open.includes(section) ? this.open.filter((item) => item !== section) : [...this.open, section], this.view, this.copiedKey, this.copiedHow);
     }
 
     viewed(view) {
-        return new ImpactViewerPageDetailTempData(this.open, view);
+        return new ImpactViewerPageDetailTempData(this.open, view, this.copiedKey, this.copiedHow);
+    }
+
+    copied(key, how) {
+        return new ImpactViewerPageDetailTempData(this.open, this.view, key, how);
     }
 }
 
 class ImpactViewerPageDetailDataMirror extends DataMirror {
     static CAP = 15;
     static VIEWS = new Map([['chart', 'chart'], ['tables', 'tables']]);
+    static COPY_FEEDBACK = new Map([['copied', 'copied'], ['selected', 'selected: press Ctrl+C']]);
     static COVERAGE_CLASSES = new Map([['yes', 'yes'], ['no', 'no'], ['unknown', 'unknown']]);
 
     static safeLink(link) {
         return typeof link === 'string' && /^https?:\/\//i.test(link) ? link : null;
+    }
+
+    static environmentRows(environments, tempData) {
+        const mirror = ImpactViewerPageDetailDataMirror;
+        return environments.map((environment, index) => ({
+            key: String(index),
+            name: environment.name,
+            url: environment.url,
+            href: mirror.safeLink(environment.link),
+            feedback: tempData.copiedKey === String(index) ? mirror.COPY_FEEDBACK.get(tempData.copiedHow) || '' : '',
+        }));
     }
 
     static testsText(tests) {
@@ -57,7 +75,7 @@ class ImpactViewerPageDetailDataMirror extends DataMirror {
                 view: hasChart ? ImpactViewerPageDetailDataMirror.VIEWS.get(tempData.view) || 'chart' : 'tables',
                 title: page.name,
                 routes: page.urls.join(', '),
-                href: ImpactViewerPageDetailDataMirror.safeLink(page.link),
+                environments: ImpactViewerPageDetailDataMirror.environmentRows(page.environments, tempData),
                 coverage: page.coverage,
                 coverageClass: ImpactViewerPageDetailDataMirror.coverageClass(page.coverage),
                 changedFiles: { ...changed, rows: changed.rows.map((c) => ({ label: c.label, change: c.change, levelLabel: c.level_label, title: c.file })) },

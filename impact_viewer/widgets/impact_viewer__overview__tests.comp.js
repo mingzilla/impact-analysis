@@ -36,7 +36,7 @@ function ImpactViewerOverviewTestsComp({ context }) {
     const mirror = React.useMemo(() => (guard ? ImpactViewerOverviewTestsDataMirror.from(guard) : null), [guard]);
     if (guard === null) return null;
     const onCopy = async (key, text, element) => {
-        const how = await ImpactViewerOverviewTestsDom.copy(window, text, element);
+        const how = await ImpactViewerCopyDom.copy(window, text, element);
         setTempData(new ImpactViewerOverviewTestsTempData(key, how));
     };
     const onPage = (key) => context.store.patchActiveItems('impactViewerStoreData', { selected: key });

@@ -181,3 +181,21 @@ test('the css keeps the left column in place and gives the right column its own 
     assert.match(rule(main, '.impact-viewer__main'), /height: 100vh/);
     assert.match(rule(main, '.impact-viewer__main'), /overflow-y: auto/);
 });
+
+test('the page shows its environments in the order of the file; copy gives feedback on its row; a page with none shows no table', () => withView('small', async (app, view) => {
+    const withRows = view.pages[0];
+    app.click(`explorer.page:${withRows.id}`);
+    await app.waitFor(() => app.ui('page-detail.environments') !== null, 'the environments table did not draw');
+    const rows = app.document.querySelectorAll('[data-ui-id^="page-detail.environments."][data-ui-id$=".copy"]');
+    assert.strictEqual(rows.length, withRows.environments.length);
+    assert.strictEqual(app.ui('page-detail.environments.0.link').getAttribute('target'), '_blank');
+    assert.strictEqual(app.ui('page-detail.environments.1.link'), null);
+    app.window.navigator.clipboard = { writeText: async () => {} };
+    app.click('page-detail.environments.1.copy');
+    await app.waitFor(() => app.ui('page-detail.environments.1.feedback') !== null, 'no feedback after the copy');
+    assert.strictEqual(app.ui('page-detail.environments.0.feedback'), null);
+    const none = view.pages.find((page) => page.environments.length === 0);
+    assert.ok(none, 'the fixture has a page with no environments');
+    app.click(`explorer.page:${none.id}`);
+    await app.waitFor(() => app.ui('page-detail.environments') === null, 'the table stayed');
+}));

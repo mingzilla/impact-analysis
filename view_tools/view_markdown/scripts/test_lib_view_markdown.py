@@ -16,6 +16,17 @@ def load(name):
 
 
 class TestViewMarkdown(unittest.TestCase):
+    def test_the_environments_of_a_page_are_a_table_in_the_order_of_the_file_and_none_when_empty(self):
+        view = load("small")
+        text = ViewMarkdown.render(view)
+        invoices, orders, reports = view["pages"]
+        self.assertEqual(text.count("### Open in"), 2)
+        rows = [f"| {e['name']} | {e['url']} |" for e in invoices["environments"]]
+        positions = [text.index(row) for row in rows]
+        self.assertEqual(positions, sorted(positions))
+        self.assertNotIn("- link:", text)
+        self.assertEqual(ViewMarkdown.page(reports).count("### Open in"), 0)
+
     def test_every_page_file_command_and_chain_is_in_the_text(self):
         for name in RENDERABLE:
             view = load(name)

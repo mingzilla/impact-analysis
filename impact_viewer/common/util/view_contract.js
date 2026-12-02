@@ -22,7 +22,7 @@ class ViewContract {
             links: listOf(objOf({ source: text(), target: text() })),
         });
         return objOf({
-            contract: enumOf(['4']),
+            contract: enumOf(['5']),
             badge: enumOf(['actual', 'predicted']),
             badge_label: text(),
             title: text(),
@@ -32,7 +32,7 @@ class ViewContract {
             excluded_help: listOf(objOf({ title: text(), reasons: listOf(objOf({ reason: text(), level: text(), meaning: text() })) })),
             untraced: listOf(objOf({ file: text(), reason: text(), verdict: enumOf(ViewContract.VERDICTS) })),
             pages: listOf(objOf({
-                id: text(), name: text(), url: text(), urls: listOf(text()), link: textOrNull(),
+                id: text(), name: text(), url: text(), urls: listOf(text()), environments: listOf(objOf({ name: text(), url: text(), link: textOrNull() })),
                 coverage: enumOf(ViewContract.YES_NO),
                 automation: listOf(objOf({ name: text(), reason: textOrNull() })),
                 row: objOf(rowFields),
@@ -60,7 +60,7 @@ class ViewContract {
 
     static problems(data) {
         if (data === null || typeof data !== 'object' || Array.isArray(data)) return [['', 'the file is not an object']];
-        if ('contract' in data && data.contract !== '4') return [['contract', `unsupported contract ${JSON.stringify(data.contract)}`]];
+        if ('contract' in data && data.contract !== '5') return [['contract', `unsupported contract ${JSON.stringify(data.contract)}`]];
         const found = [];
         ViewContract.checkShape(ViewContract.spec(), data, '', found);
         if (found.length === 0) ViewContract.checkReferences(data, found);

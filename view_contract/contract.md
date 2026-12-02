@@ -1,14 +1,14 @@
 ---
-description: the view file the page draws - version 4
+description: the view file the page draws - version 5
 ---
 
 ## Rules
 
 - [ONE FILE] one JSON file per change. The page draws it and knows nothing else. It never walks a chain.
-- [VERSION] `contract` is `"4"`. Any other value, versions `"1"`, `"2"` and `"3"` included: the page shows "unsupported contract" and draws nothing. A view file made by an older writer is made again.
+- [VERSION] `contract` is `"5"`. Any other value, versions `"1"` to `"4"` included: the page shows "unsupported contract" and draws nothing. A view file made by an older writer is made again.
 - [FINISHED] every string that comes from the file is shown as given. The page does not rewrite it, join it with other data, or build one from it. The page's own words (headings, column names, button and link text, `none`) are chrome: they carry no project word and are kept in one place. The page may count the rows of a list, for the number beside a heading and for the hidden rows of a cap, look up a page by `id`, sort, and count nodes by column. It builds nothing else.
 - [TEXT] every string is drawn as text. A link is drawn as a link only when it starts with `http://` or `https://`, otherwise as text.
-- [EMPTY] an empty list is `[]`, never missing. A section with `[]` shows "none". The exceptions are `summary.gaps` and `excluded_help`: with `[]` the page shows no gaps section and no help section.
+- [EMPTY] an empty list is `[]`, never missing. A section with `[]` shows "none". The exceptions are `summary.gaps`, `excluded_help` and `pages[].environments`: with `[]` the page shows no gaps section, no help section and no environments table.
 - [MISSING] a missing field, a wrong type or a value outside its list: the page names the path (`pages[2].apis`) and draws nothing.
 - [UNKNOWN] `"unknown"` means the data cannot say. It is shown as "unknown", never as "no". `"no"` means checked, not covered.
 - [OPAQUE] `kind` of a trace item is text for a label chip. The page gives it no meaning.
@@ -23,7 +23,7 @@ description: the view file the page draws - version 4
 ## Shape
 
 ```text
-contract            "4"
+contract            "5"
 badge               "actual" | "predicted"          decides the style
 badge_label         string                          e.g. "actual changes"
 title               string                          given to the writer, not parsed from a branch name
@@ -40,7 +40,7 @@ pages[]             in the order of the left list (alphabetical by name, set by 
     name            string                          shown; never empty (the writer falls back to the page file name or the url)
     url             string                          the main route, shown as text
     urls[]          string                          every route of the page, shown as text; url is one of them
-    link            string | null                   an address to open the page
+    environments[]  { name, url, link }             where to open the page, one entry for each environment and each route: the order of the project's environments, then the order of `urls`; [] when the project names none. name is free text; url is the address as text (the page shows and copies it); link is string | null, the address to open (the page draws it as a link only when it starts with `http://` or `https://`)
     coverage        "yes" | "no"                    automation coverage of the page, decided by the writer
     automation[]    { name, reason }                the automation features that drive the page; reason is string | null; [] when coverage is "no"
     row             { apis, api_tests, components, ui_tests }    the page table cells, as text e.g. "2 of 3", "unknown"
@@ -86,7 +86,7 @@ What the writer needs besides the data of the run. Each is given, never guessed.
 
 - [TITLE] the title text
 - [BADGE] `actual` or `predicted`
-- [LINK BASE] the address that a page `url` is joined to. Without it every `link` is null
+- [ENVIRONMENTS] an ordered list of `{ name, base_url }`, from the project. An entry with no `base_url` gives no row. Without any entry every page has `environments: []`
 - [COMMAND RULE] how to run an api test and an automation feature. Without it every `command` is null and `note` says so
 
 ## Writer rules
@@ -95,7 +95,7 @@ What every writer, for any project, gives. Project facts are in the project's ow
 
 - [PAGE COVERAGE] a page is `yes` when at least one automation test drives it, `no` when none does. It is never `unknown`, and not derived from components
 - [PAGE URL] a page can have several routes: `urls` holds all, `url` is the first
-- [PAGE LINK] a url with a route parameter (`:id`, `*`, `(`) has no link: `link` is null
+- [PAGE ENVIRONMENTS] `url` is `base_url` joined with the route of the page by one slash. A route with a parameter (`:id`, `*`, `(`) has `link` null: it is shown and copied, not opened
 - [PAGE NAME] a page without a name gets the page file name. Names are not unique, so ids are
 - [UNKNOWN] a mapping the data does not have (api tests per api, ui tests per component) is written `unknown`, with `tests: []`, and `row_columns` leaves that column out
 - [EMPTY API TESTS] `tests.api` is `[]` and `api_note` says why. An empty list with no note means no test to run
@@ -121,10 +121,11 @@ Each fixture is one case. The expected result is what a check of the contract an
 | `empty.json` | nothing reached | draws the overview, "none" for pages |
 | `hub.json` | 40 changed files on one page | cap shows the first rows and "+k more" |
 | `scale.json` | 300 pages, 400 tests, 300 changed files on a page, long and non-ASCII names, one big chart of 1060 nodes and a small one | draws within a second; the big chart collapses to counts |
-| `hostile.json` | markup in every text field, `javascript:` and `data:` links, and one good `https` link | no element made from data; only the good link is a link |
-| `unsupported.json` | `contract: "5"`; a view of any other version is refused the same way | "unsupported contract" |
+| `hostile.json` | markup in every text field (the name of an environment included), `javascript:` and `data:` links, and one good `https` link | no element made from data; only the good link is a link |
+| `unsupported.json` | `contract: "6"`; a view of any other version is refused the same way | "unsupported contract" |
 | `version_2.json` | `contract: "2"`, a view of an older version | "unsupported contract" |
-| `version_3.json` | `contract: "3"`, a view of the version before | "unsupported contract" |
+| `version_3.json` | `contract: "3"`, a view of an older version | "unsupported contract" |
+| `version_4.json` | `contract: "4"`, a view of the version before: a page has `link`, no `environments` | "unsupported contract" |
 | `page_flow_no_chain.json` | a page with no chain: its flow holds its own node and an automation node and no link | draws; the tables show for that page |
 | `bad_page_flow.json` | a link from the last column to the first in the flow of a page | names `pages[0].flow.links[11]` |
 | `page_flow_page_set.json` | a node of the flow of a page that has a `page` | names `pages[0].flow.nodes[0].page` |

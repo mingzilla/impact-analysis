@@ -21,7 +21,30 @@ function impactViewerPageDetailTable(columns, rows) {
     </table>`;
 }
 
-function ImpactViewerPageDetailView({ mirror, onToggle, onView }) {
+function impactViewerPageDetailEnvironments(rows, onCopy) {
+    const html = impactViewerPageDetailHtml;
+    if (rows.length === 0) return null;
+    return html`<section className="impact-viewer__page-detail__section" data-ui-id="page-detail.environments">
+        <h3 className="impact-viewer__page-detail__heading">Open in</h3>
+        <table className="impact-viewer__page-detail__table">
+            <thead><tr><th>name</th><th>url</th></tr></thead>
+            <tbody>${rows.map((row) => html`<tr key=${row.key}>
+                <td>${row.name}</td>
+                <td><div className="impact-viewer__page-detail__environment">
+                    ${row.href
+        ? html`<a className="impact-viewer__page-detail__environment-url" href=${row.href} title=${row.href} target="_blank" rel="noopener noreferrer" data-ui-id=${`page-detail.environments.${row.key}.link`}>${row.url}</a>`
+        : html`<span className="impact-viewer__page-detail__environment-url" data-ui-id=${`page-detail.environments.${row.key}.text`}>${row.url}</span>`}
+                    <span className="impact-viewer__page-detail__environment-copy">
+                        ${row.feedback ? html`<span className="impact-viewer__page-detail__hint" role="status" data-ui-id=${`page-detail.environments.${row.key}.feedback`}>${row.feedback}</span>` : null}
+                        <button type="button" className="impact-viewer__page-detail__copy" onClick=${(event) => onCopy(row.key, row.url, event.currentTarget.closest('td').querySelector('.impact-viewer__page-detail__environment-url'))} data-ui-id=${`page-detail.environments.${row.key}.copy`}>copy</button>
+                    </span>
+                </div></td>
+            </tr>`)}</tbody>
+        </table>
+    </section>`;
+}
+
+function ImpactViewerPageDetailView({ mirror, onToggle, onView, onCopy }) {
     const ui = mirror.uiState;
     const html = impactViewerPageDetailHtml;
     const plain = (content) => ({ content });
@@ -29,7 +52,6 @@ function ImpactViewerPageDetailView({ mirror, onToggle, onView }) {
         <header className="impact-viewer__page-detail__header">
             <h2 className="impact-viewer__page-detail__title">${ui.title}</h2>
             <span className="impact-viewer__page-detail__routes">${ui.routes}</span>
-            ${ui.href ? html`<a className="impact-viewer__page-detail__open" href=${ui.href} title=${ui.href} target="_blank" rel="noopener noreferrer" data-ui-id="page-detail.open">open</a>` : null}
             <span className="impact-viewer__page-detail__coverage-label">automation coverage: ${impactViewerPageDetailCoverage(ui.coverage, ui.coverageClass)}</span>
         </header>
         ${ui.hasChart ? html`<div className="impact-viewer__page-detail__switch" role="group" aria-label="view">
@@ -55,6 +77,7 @@ function ImpactViewerPageDetailView({ mirror, onToggle, onView }) {
         </details>`)}
             ${ui.traces.showToggle ? html`<button className="impact-viewer__page-detail__toggle" type="button" onClick=${() => onToggle(ui.traces.section)} data-ui-id=${`page-detail.${ui.traces.section}.toggle`}>${ui.traces.canExpand ? html`+${ui.traces.hidden} more` : 'show fewer'}</button>` : null}</div>`}
         </details>
+        ${impactViewerPageDetailEnvironments(ui.environments, onCopy)}
     </article>`;
 }
 
@@ -65,7 +88,11 @@ function ImpactViewerPageDetailComp({ page }) {
     const mirror = React.useMemo(() => ImpactViewerPageDetailDataMirror.from(page, tempData), [page, tempData]);
     const onToggle = (section) => setState({ page, tempData: tempData.toggled(section) });
     const onView = (view) => setState({ page, tempData: tempData.viewed(view) });
-    return impactViewerPageDetailHtml`<${ImpactViewerPageDetailView} mirror=${mirror} onToggle=${onToggle} onView=${onView} />`;
+    const onCopy = async (key, text, element) => {
+        const how = await ImpactViewerCopyDom.copy(window, text, element);
+        setState({ page, tempData: tempData.copied(key, how) });
+    };
+    return impactViewerPageDetailHtml`<${ImpactViewerPageDetailView} mirror=${mirror} onToggle=${onToggle} onView=${onView} onCopy=${onCopy} />`;
 }
 
 if (typeof module !== 'undefined') module.exports = { ImpactViewerPageDetailView, ImpactViewerPageDetailComp };

@@ -22,7 +22,7 @@ FLOW = _obj(
 )
 
 SPEC = _obj(
-    contract=_enum("4"),
+    contract=_enum("5"),
     badge=_enum("actual", "predicted"),
     badge_label=_text(),
     title=_text(),
@@ -32,7 +32,7 @@ SPEC = _obj(
     excluded_help=_list(_obj(title=_text(), reasons=_list(_obj(reason=_text(), level=_text(), meaning=_text())))),
     untraced=_list(_obj(file=_text(), reason=_text(), verdict=_enum(*VERDICTS))),
     pages=_list(_obj(
-        id=_text(), name=_text(), url=_text(), urls=_list(_text()), link=_text_or_null(),
+        id=_text(), name=_text(), url=_text(), urls=_list(_text()), environments=_list(_obj(name=_text(), url=_text(), link=_text_or_null())),
         coverage=_enum(*YES_NO),
         automation=_list(_obj(name=_text(), reason=_text_or_null())),
         row=_obj(**{key: _text() for key in ROW_KEYS}),
@@ -70,7 +70,7 @@ class ViewContract:
         found = []
         if not isinstance(data, dict):
             return [("", "the file is not an object")]
-        if data.get("contract") != "4" and "contract" in data:
+        if data.get("contract") != "5" and "contract" in data:
             return [("contract", f"unsupported contract {json.dumps(data['contract'])}")]
         ViewContract.check_shape(SPEC, data, "", found)
         if not found:

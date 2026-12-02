@@ -1,5 +1,5 @@
 {
-  "contract": "4",
+  "contract": "5",
   "badge": "predicted",
   "badge_label": "predicted from ticket",
   "title": "TICKET-1 · predicted",
@@ -37,7 +37,13 @@
       "id": "invoices",
       "name": "Invoices",
       "url": "/invoices",
-      "link": "http://",
+      "environments": [
+        {
+          "name": "first",
+          "url": "http://",
+          "link": "http://"
+        }
+      ],
       "coverage": "yes",
       "row": {
         "apis": "3",
@@ -317,7 +323,13 @@
       "id": "orders",
       "name": "Orders",
       "url": "/orders",
-      "link": "https://example.test/orders",
+      "environments": [
+        {
+          "name": "first",
+          "url": "https://example.test/orders",
+          "link": "https://example.test/orders"
+        }
+      ],
       "coverage": "no",
       "row": {
         "apis": "1",
@@ -436,7 +448,7 @@
       "id": "reports",
       "name": "Reports",
       "url": "/reports",
-      "link": null,
+      "environments": [],
       "coverage": "yes",
       "row": {
         "apis": "1",

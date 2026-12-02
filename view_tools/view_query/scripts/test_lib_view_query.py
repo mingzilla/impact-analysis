@@ -15,6 +15,11 @@ def load(name):
 
 
 class TestViewQuery(unittest.TestCase):
+    def test_a_page_gives_its_environments(self):
+        view = load("small")
+        found = ViewQuery.page(view, "invoices")
+        self.assertEqual(found[0]["environments"], view["pages"][0]["environments"])
+
     def test_page_by_id_name_or_route(self):
         view = load("small")
         for key in ("invoices", "Invoices", "/invoices"):

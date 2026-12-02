@@ -91,7 +91,49 @@ test('hostile text stays text: no html prop, no style, no event string, only htt
         }
     }
     assert.ok(links >= 1, 'the hostile fixture has one page with a good link');
-    assert.ok(view.pages.some((p) => p.link && !/^https?:/.test(p.link)));
+    assert.ok(view.pages.some((p) => p.environments.some((e) => e.link && !/^https?:/.test(e.link))));
+});
+
+const copyButtons = (r) => r.elements.filter((e) => e.type === 'button' && /^page-detail\.environments\.\d+\.copy$/.test(e.props['data-ui-id']));
+const byId = (r, id) => r.elements.find((e) => e.props['data-ui-id'] === id);
+
+test('the environments table has one row for each entry, in the order of the file, each with a copy button', () => {
+    const p = page('small', 'invoices');
+    const r = render(p);
+    assert.ok(r.text.includes('Open in'));
+    assert.deepStrictEqual(r.mirror.uiState.environments.map((row) => [row.name, row.url]), p.environments.map((e) => [e.name, e.url]));
+    p.environments.forEach((e, index) => {
+        assert.ok(byId(r, `page-detail.environments.${index}.copy`), `copy ${index}`);
+        assert.ok(r.text.includes(e.url), e.url);
+    });
+    assert.strictEqual(copyButtons(r).length, p.environments.length);
+});
+
+test('a url with a link opens in a new tab, a url with no link is text, and both have the copy button', () => {
+    const r = render(page('small', 'invoices'));
+    const opened = byId(r, 'page-detail.environments.0.link');
+    assert.strictEqual(opened.type, 'a');
+    assert.strictEqual(opened.props.target, '_blank');
+    assert.strictEqual(opened.props.rel, 'noopener noreferrer');
+    assert.strictEqual(opened.props.href, 'https://alpha.example.test/invoices');
+    const plain = byId(r, 'page-detail.environments.1.text');
+    assert.ok(plain && plain.type === 'span');
+    assert.ok(!byId(r, 'page-detail.environments.1.link'));
+    assert.ok(byId(r, 'page-detail.environments.0.copy') && byId(r, 'page-detail.environments.1.copy'));
+});
+
+test('a page with no environments has no table and no heading', () => {
+    const r = render({ ...page('small', 'orders'), environments: [] });
+    assert.ok(!r.text.includes('Open in'));
+    assert.ok(!byId(r, 'page-detail.environments'));
+});
+
+test('the copy feedback is on the row that was copied, from a fixed list of words', () => {
+    const p = page('small', 'invoices');
+    const row = (how, key) => Mirror.from(p, new Temp([], 'tables').copied(key, how)).uiState.environments;
+    assert.deepStrictEqual(row('copied', '1').map((e) => e.feedback), ['', 'copied', '', '']);
+    assert.strictEqual(row('selected', '0')[0].feedback, 'selected: press Ctrl+C');
+    assert.strictEqual(row('<img>', '0')[0].feedback, '');
 });
 
 test('coverage in a class name is a word from a fixed list', () => {

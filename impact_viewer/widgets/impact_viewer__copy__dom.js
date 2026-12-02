@@ -1,4 +1,4 @@
-class ImpactViewerOverviewTestsDom {
+class ImpactViewerCopyDom {
     static select(windowObject, element) {
         const selection = windowObject.getSelection();
         const range = windowObject.document.createRange();
@@ -14,13 +14,13 @@ class ImpactViewerOverviewTestsDom {
                 await clipboard.writeText(text);
                 return 'copied';
             } catch (error) {
-                ImpactViewerOverviewTestsDom.select(windowObject, element);
+                ImpactViewerCopyDom.select(windowObject, element);
                 return 'selected';
             }
         }
-        ImpactViewerOverviewTestsDom.select(windowObject, element);
+        ImpactViewerCopyDom.select(windowObject, element);
         return 'selected';
     }
 }
 
-if (typeof module !== 'undefined') module.exports = ImpactViewerOverviewTestsDom;
+if (typeof module !== 'undefined') module.exports = ImpactViewerCopyDom;
