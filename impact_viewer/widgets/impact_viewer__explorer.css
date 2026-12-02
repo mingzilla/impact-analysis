@@ -1,0 +1,18 @@
+.impact-viewer__explorer { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+.impact-viewer__explorer__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.impact-viewer__explorer__heading { margin: 8px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mute); }
+.impact-viewer__explorer__none { margin: 0; color: var(--mute); }
+.impact-viewer__explorer__item {
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    padding: 4px 8px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.impact-viewer__explorer__item:hover { background: var(--head); }
+.impact-viewer__explorer__item--selected { border-color: var(--accent); background: var(--head); font-weight: 600; }

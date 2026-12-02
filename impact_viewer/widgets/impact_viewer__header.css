@@ -1,0 +1,12 @@
+.impact-viewer__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    padding: 12px 12px 10px;
+    border-bottom: 1px solid var(--line);
+}
+
+.impact-viewer__header__title { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
+.impact-viewer__header__badge { border: 1px solid var(--accent); border-radius: 4px; padding: 0 8px; font-size: 12px; color: var(--accent); white-space: nowrap; }
+.impact-viewer__header__badge--predicted { border-style: dashed; border-color: var(--unknown); color: var(--unknown); }

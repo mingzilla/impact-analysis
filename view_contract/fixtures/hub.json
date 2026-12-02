@@ -1,0 +1,1528 @@
+{
+  "contract": "4",
+  "badge": "actual",
+  "badge_label": "actual changes",
+  "title": "hub fixture",
+  "summary": {
+    "counts": [
+      {
+        "label": "changed files",
+        "value": "43"
+      },
+      {
+        "label": "pages",
+        "value": "3"
+      },
+      {
+        "label": "automation features",
+        "value": "2"
+      }
+    ],
+    "verify": "Verify: open 3 pages · run 2 automation features",
+    "gaps": [
+      "1 route has no caller found"
+    ]
+  },
+  "excluded": [],
+  "excluded_help": [],
+  "untraced": [
+    {
+      "file": "src/shared/Logging.x",
+      "reason": "no api or page reached",
+      "verdict": "not followed"
+    }
+  ],
+  "pages": [
+    {
+      "id": "invoices",
+      "name": "Invoices",
+      "url": "/invoices",
+      "link": "https://example.test/invoices",
+      "coverage": "yes",
+      "row": {
+        "apis": "3",
+        "api_tests": "2 of 3",
+        "components": "2",
+        "ui_tests": "1 of 2"
+      },
+      "changed_files": [
+        {
+          "label": "InvoiceService.x#GetTotals",
+          "file": "src/billing/InvoiceService.x",
+          "symbol": "GetTotals",
+          "change": "edited",
+          "level": "declaration",
+          "level_label": "declaration"
+        },
+        {
+          "label": "InvoiceCalculator.x",
+          "file": "src/billing/InvoiceCalculator.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        }
+      ],
+      "apis": [
+        {
+          "name": "invoice",
+          "coverage": "yes",
+          "tests": [
+            "InvoiceTests"
+          ]
+        },
+        {
+          "name": "invoiceSummary",
+          "coverage": "no",
+          "tests": []
+        },
+        {
+          "name": "invoiceTotals",
+          "coverage": "yes",
+          "tests": [
+            "InvoiceTotalsTests"
+          ]
+        }
+      ],
+      "components": [
+        {
+          "name": "InvoiceDashboard",
+          "coverage": "yes",
+          "tests": [
+            "invoices.feature"
+          ]
+        },
+        {
+          "name": "InvoiceQuery",
+          "coverage": "no",
+          "tests": []
+        }
+      ],
+      "trace": [
+        [
+          {
+            "kind": "service",
+            "label": "InvoiceService.x#GetTotals",
+            "note": "changed"
+          },
+          {
+            "kind": "api",
+            "label": "invoice",
+            "note": null
+          },
+          {
+            "kind": "component",
+            "label": "InvoiceDashboard",
+            "note": null
+          },
+          {
+            "kind": "page",
+            "label": "Invoices",
+            "note": null
+          }
+        ],
+        [
+          {
+            "kind": "service",
+            "label": "InvoiceCalculator.x",
+            "note": "changed"
+          },
+          {
+            "kind": "api",
+            "label": "invoiceSummary",
+            "note": null
+          },
+          {
+            "kind": "component",
+            "label": "InvoiceQuery",
+            "note": null
+          },
+          {
+            "kind": "page",
+            "label": "Invoices",
+            "note": null
+          }
+        ]
+      ],
+      "urls": [
+        "/invoices"
+      ],
+      "automation": [
+        {
+          "name": "driven.feature",
+          "reason": null
+        }
+      ],
+      "flow": {
+        "title": "Invoices",
+        "columns": [
+          "changed files",
+          "apis",
+          "components",
+          "page",
+          "automation"
+        ],
+        "nodes": [
+          {
+            "id": "f0",
+            "type": "changed files",
+            "label": "InvoiceService.x#GetTotals",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f1",
+            "type": "changed files",
+            "label": "InvoiceCalculator.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "a0",
+            "type": "apis",
+            "label": "invoice",
+            "edited": false,
+            "page": null
+          },
+          {
+            "id": "a1",
+            "type": "apis",
+            "label": "invoiceSummary",
+            "edited": false,
+            "page": null
+          },
+          {
+            "id": "a2",
+            "type": "apis",
+            "label": "invoiceTotals",
+            "edited": false,
+            "page": null
+          },
+          {
+            "id": "c0",
+            "type": "components",
+            "label": "InvoiceDashboard",
+            "edited": false,
+            "page": null
+          },
+          {
+            "id": "c1",
+            "type": "components",
+            "label": "InvoiceQuery",
+            "edited": false,
+            "page": null
+          },
+          {
+            "id": "p",
+            "type": "page",
+            "label": "Invoices",
+            "edited": false,
+            "page": null
+          },
+          {
+            "id": "m0",
+            "type": "automation",
+            "label": "driven.feature",
+            "edited": false,
+            "page": null
+          }
+        ],
+        "links": [
+          {
+            "source": "f0",
+            "target": "a0"
+          },
+          {
+            "source": "f1",
+            "target": "a0"
+          },
+          {
+            "source": "a0",
+            "target": "c0"
+          },
+          {
+            "source": "a0",
+            "target": "c1"
+          },
+          {
+            "source": "a1",
+            "target": "c0"
+          },
+          {
+            "source": "a1",
+            "target": "c1"
+          },
+          {
+            "source": "a2",
+            "target": "c0"
+          },
+          {
+            "source": "a2",
+            "target": "c1"
+          },
+          {
+            "source": "c0",
+            "target": "p"
+          },
+          {
+            "source": "c1",
+            "target": "p"
+          },
+          {
+            "source": "p",
+            "target": "m0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "orders",
+      "name": "Orders",
+      "url": "/orders",
+      "link": "https://example.test/orders",
+      "coverage": "no",
+      "row": {
+        "apis": "1",
+        "api_tests": "unknown",
+        "components": "1",
+        "ui_tests": "unknown"
+      },
+      "changed_files": [
+        {
+          "label": "OrderService.x#Add",
+          "file": "src/orders/OrderService.x",
+          "symbol": "Add",
+          "change": "edited",
+          "level": "declaration",
+          "level_label": "declaration"
+        }
+      ],
+      "apis": [
+        {
+          "name": "addOrder",
+          "coverage": "unknown",
+          "tests": []
+        }
+      ],
+      "components": [
+        {
+          "name": "OrderForm",
+          "coverage": "unknown",
+          "tests": []
+        }
+      ],
+      "trace": [
+        [
+          {
+            "kind": "service",
+            "label": "OrderService.x#Add",
+            "note": "changed"
+          },
+          {
+            "kind": "api",
+            "label": "addOrder",
+            "note": null
+          },
+          {
+            "kind": "component",
+            "label": "OrderForm",
+            "note": null
+          },
+          {
+            "kind": "page",
+            "label": "Orders",
+            "note": null
+          }
+        ]
+      ],
+      "urls": [
+        "/orders"
+      ],
+      "automation": [],
+      "flow": {
+        "title": "Orders",
+        "columns": [
+          "changed files",
+          "apis",
+          "components",
+          "page",
+          "automation"
+        ],
+        "nodes": [
+          {
+            "id": "f0",
+            "type": "changed files",
+            "label": "OrderService.x#Add",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "a0",
+            "type": "apis",
+            "label": "addOrder",
+            "edited": false,
+            "page": null
+          },
+          {
+            "id": "c0",
+            "type": "components",
+            "label": "OrderForm",
+            "edited": false,
+            "page": null
+          },
+          {
+            "id": "p",
+            "type": "page",
+            "label": "Orders",
+            "edited": false,
+            "page": null
+          }
+        ],
+        "links": [
+          {
+            "source": "f0",
+            "target": "a0"
+          },
+          {
+            "source": "a0",
+            "target": "c0"
+          },
+          {
+            "source": "c0",
+            "target": "p"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reports",
+      "name": "Reports",
+      "url": "/reports",
+      "link": null,
+      "coverage": "yes",
+      "row": {
+        "apis": "1",
+        "api_tests": "1 of 1",
+        "components": "1",
+        "ui_tests": "1 of 1"
+      },
+      "changed_files": [
+        {
+          "label": "Part00.x",
+          "file": "src/shared/Part00.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part01.x",
+          "file": "src/shared/Part01.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part02.x",
+          "file": "src/shared/Part02.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part03.x",
+          "file": "src/shared/Part03.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part04.x",
+          "file": "src/shared/Part04.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part05.x",
+          "file": "src/shared/Part05.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part06.x",
+          "file": "src/shared/Part06.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part07.x",
+          "file": "src/shared/Part07.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part08.x",
+          "file": "src/shared/Part08.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part09.x",
+          "file": "src/shared/Part09.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part10.x",
+          "file": "src/shared/Part10.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part11.x",
+          "file": "src/shared/Part11.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part12.x",
+          "file": "src/shared/Part12.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part13.x",
+          "file": "src/shared/Part13.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part14.x",
+          "file": "src/shared/Part14.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part15.x",
+          "file": "src/shared/Part15.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part16.x",
+          "file": "src/shared/Part16.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part17.x",
+          "file": "src/shared/Part17.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part18.x",
+          "file": "src/shared/Part18.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part19.x",
+          "file": "src/shared/Part19.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part20.x",
+          "file": "src/shared/Part20.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part21.x",
+          "file": "src/shared/Part21.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part22.x",
+          "file": "src/shared/Part22.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part23.x",
+          "file": "src/shared/Part23.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part24.x",
+          "file": "src/shared/Part24.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part25.x",
+          "file": "src/shared/Part25.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part26.x",
+          "file": "src/shared/Part26.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part27.x",
+          "file": "src/shared/Part27.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part28.x",
+          "file": "src/shared/Part28.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part29.x",
+          "file": "src/shared/Part29.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part30.x",
+          "file": "src/shared/Part30.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part31.x",
+          "file": "src/shared/Part31.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part32.x",
+          "file": "src/shared/Part32.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part33.x",
+          "file": "src/shared/Part33.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part34.x",
+          "file": "src/shared/Part34.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part35.x",
+          "file": "src/shared/Part35.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part36.x",
+          "file": "src/shared/Part36.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part37.x",
+          "file": "src/shared/Part37.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part38.x",
+          "file": "src/shared/Part38.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        },
+        {
+          "label": "Part39.x",
+          "file": "src/shared/Part39.x",
+          "symbol": null,
+          "change": "edited",
+          "level": "file",
+          "level_label": "file level"
+        }
+      ],
+      "apis": [
+        {
+          "name": "reportSummary",
+          "coverage": "yes",
+          "tests": [
+            "ReportSummaryTests"
+          ]
+        }
+      ],
+      "components": [
+        {
+          "name": "ReportTable",
+          "coverage": "yes",
+          "tests": [
+            "reports.feature"
+          ]
+        }
+      ],
+      "trace": [
+        [
+          {
+            "kind": "service",
+            "label": "Constants.x",
+            "note": "changed"
+          },
+          {
+            "kind": "api",
+            "label": "reportSummary",
+            "note": null
+          },
+          {
+            "kind": "component",
+            "label": "ReportTable",
+            "note": null
+          },
+          {
+            "kind": "page",
+            "label": "Reports",
+            "note": null
+          }
+        ]
+      ],
+      "urls": [
+        "/reports"
+      ],
+      "automation": [
+        {
+          "name": "driven.feature",
+          "reason": null
+        }
+      ],
+      "flow": {
+        "title": "Reports",
+        "columns": [
+          "changed files",
+          "apis",
+          "components",
+          "page",
+          "automation"
+        ],
+        "nodes": [
+          {
+            "id": "f0",
+            "type": "changed files",
+            "label": "Part00.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f1",
+            "type": "changed files",
+            "label": "Part01.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f2",
+            "type": "changed files",
+            "label": "Part02.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f3",
+            "type": "changed files",
+            "label": "Part03.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f4",
+            "type": "changed files",
+            "label": "Part04.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f5",
+            "type": "changed files",
+            "label": "Part05.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f6",
+            "type": "changed files",
+            "label": "Part06.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f7",
+            "type": "changed files",
+            "label": "Part07.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f8",
+            "type": "changed files",
+            "label": "Part08.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f9",
+            "type": "changed files",
+            "label": "Part09.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f10",
+            "type": "changed files",
+            "label": "Part10.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f11",
+            "type": "changed files",
+            "label": "Part11.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f12",
+            "type": "changed files",
+            "label": "Part12.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f13",
+            "type": "changed files",
+            "label": "Part13.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f14",
+            "type": "changed files",
+            "label": "Part14.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f15",
+            "type": "changed files",
+            "label": "Part15.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f16",
+            "type": "changed files",
+            "label": "Part16.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f17",
+            "type": "changed files",
+            "label": "Part17.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f18",
+            "type": "changed files",
+            "label": "Part18.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f19",
+            "type": "changed files",
+            "label": "Part19.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f20",
+            "type": "changed files",
+            "label": "Part20.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f21",
+            "type": "changed files",
+            "label": "Part21.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f22",
+            "type": "changed files",
+            "label": "Part22.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f23",
+            "type": "changed files",
+            "label": "Part23.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f24",
+            "type": "changed files",
+            "label": "Part24.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f25",
+            "type": "changed files",
+            "label": "Part25.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f26",
+            "type": "changed files",
+            "label": "Part26.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f27",
+            "type": "changed files",
+            "label": "Part27.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f28",
+            "type": "changed files",
+            "label": "Part28.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f29",
+            "type": "changed files",
+            "label": "Part29.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f30",
+            "type": "changed files",
+            "label": "Part30.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f31",
+            "type": "changed files",
+            "label": "Part31.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f32",
+            "type": "changed files",
+            "label": "Part32.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f33",
+            "type": "changed files",
+            "label": "Part33.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f34",
+            "type": "changed files",
+            "label": "Part34.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f35",
+            "type": "changed files",
+            "label": "Part35.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f36",
+            "type": "changed files",
+            "label": "Part36.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f37",
+            "type": "changed files",
+            "label": "Part37.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f38",
+            "type": "changed files",
+            "label": "Part38.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "f39",
+            "type": "changed files",
+            "label": "Part39.x",
+            "edited": true,
+            "page": null
+          },
+          {
+            "id": "a0",
+            "type": "apis",
+            "label": "reportSummary",
+            "edited": false,
+            "page": null
+          },
+          {
+            "id": "c0",
+            "type": "components",
+            "label": "ReportTable",
+            "edited": false,
+            "page": null
+          },
+          {
+            "id": "p",
+            "type": "page",
+            "label": "Reports",
+            "edited": false,
+            "page": null
+          },
+          {
+            "id": "m0",
+            "type": "automation",
+            "label": "driven.feature",
+            "edited": false,
+            "page": null
+          }
+        ],
+        "links": [
+          {
+            "source": "f0",
+            "target": "a0"
+          },
+          {
+            "source": "f1",
+            "target": "a0"
+          },
+          {
+            "source": "f2",
+            "target": "a0"
+          },
+          {
+            "source": "f3",
+            "target": "a0"
+          },
+          {
+            "source": "f4",
+            "target": "a0"
+          },
+          {
+            "source": "f5",
+            "target": "a0"
+          },
+          {
+            "source": "f6",
+            "target": "a0"
+          },
+          {
+            "source": "f7",
+            "target": "a0"
+          },
+          {
+            "source": "f8",
+            "target": "a0"
+          },
+          {
+            "source": "f9",
+            "target": "a0"
+          },
+          {
+            "source": "f10",
+            "target": "a0"
+          },
+          {
+            "source": "f11",
+            "target": "a0"
+          },
+          {
+            "source": "f12",
+            "target": "a0"
+          },
+          {
+            "source": "f13",
+            "target": "a0"
+          },
+          {
+            "source": "f14",
+            "target": "a0"
+          },
+          {
+            "source": "f15",
+            "target": "a0"
+          },
+          {
+            "source": "f16",
+            "target": "a0"
+          },
+          {
+            "source": "f17",
+            "target": "a0"
+          },
+          {
+            "source": "f18",
+            "target": "a0"
+          },
+          {
+            "source": "f19",
+            "target": "a0"
+          },
+          {
+            "source": "f20",
+            "target": "a0"
+          },
+          {
+            "source": "f21",
+            "target": "a0"
+          },
+          {
+            "source": "f22",
+            "target": "a0"
+          },
+          {
+            "source": "f23",
+            "target": "a0"
+          },
+          {
+            "source": "f24",
+            "target": "a0"
+          },
+          {
+            "source": "f25",
+            "target": "a0"
+          },
+          {
+            "source": "f26",
+            "target": "a0"
+          },
+          {
+            "source": "f27",
+            "target": "a0"
+          },
+          {
+            "source": "f28",
+            "target": "a0"
+          },
+          {
+            "source": "f29",
+            "target": "a0"
+          },
+          {
+            "source": "f30",
+            "target": "a0"
+          },
+          {
+            "source": "f31",
+            "target": "a0"
+          },
+          {
+            "source": "f32",
+            "target": "a0"
+          },
+          {
+            "source": "f33",
+            "target": "a0"
+          },
+          {
+            "source": "f34",
+            "target": "a0"
+          },
+          {
+            "source": "f35",
+            "target": "a0"
+          },
+          {
+            "source": "f36",
+            "target": "a0"
+          },
+          {
+            "source": "f37",
+            "target": "a0"
+          },
+          {
+            "source": "f38",
+            "target": "a0"
+          },
+          {
+            "source": "f39",
+            "target": "a0"
+          },
+          {
+            "source": "a0",
+            "target": "c0"
+          },
+          {
+            "source": "c0",
+            "target": "p"
+          },
+          {
+            "source": "p",
+            "target": "m0"
+          }
+        ]
+      }
+    }
+  ],
+  "tests": {
+    "api": [
+      {
+        "name": "InvoiceTests",
+        "apis": [
+          "invoice"
+        ],
+        "pages": [
+          "invoices"
+        ],
+        "command": "run-test InvoiceTests",
+        "note": null
+      },
+      {
+        "name": "InvoiceTotalsTests",
+        "apis": [
+          "invoiceTotals"
+        ],
+        "pages": [
+          "invoices"
+        ],
+        "command": "run-test InvoiceTotalsTests",
+        "note": null
+      },
+      {
+        "name": "ReportSummaryTests",
+        "apis": [
+          "reportSummary"
+        ],
+        "pages": [
+          "reports"
+        ],
+        "command": "run-test ReportSummaryTests",
+        "note": null
+      }
+    ],
+    "api_command": "run-test InvoiceTests InvoiceTotalsTests ReportSummaryTests",
+    "automation": [
+      {
+        "name": "invoices.feature",
+        "pages": [
+          "invoices",
+          "reports"
+        ],
+        "command": "run-feature invoices.feature",
+        "note": null
+      },
+      {
+        "name": "reports.feature",
+        "pages": [
+          "reports"
+        ],
+        "command": null,
+        "note": "runs only in the full suite"
+      }
+    ],
+    "automation_command": "run-feature invoices.feature",
+    "api_note": null,
+    "automation_note": null
+  },
+  "method": [
+    {
+      "title": "1. Changed files to apis",
+      "columns": [
+        "changed",
+        "apis found"
+      ],
+      "rows": [
+        [
+          "4",
+          "5"
+        ]
+      ]
+    }
+  ],
+  "row_columns": [
+    "apis",
+    "api_tests",
+    "components",
+    "ui_tests"
+  ],
+  "flows": [
+    {
+      "title": "Chart A",
+      "columns": [
+        "backend",
+        "api",
+        "component",
+        "page"
+      ],
+      "nodes": [
+        {
+          "id": "b1",
+          "type": "backend",
+          "label": "InvoiceService.x",
+          "edited": true,
+          "page": null
+        },
+        {
+          "id": "b2",
+          "type": "backend",
+          "label": "InvoiceCalculator.x",
+          "edited": true,
+          "page": null
+        },
+        {
+          "id": "b3",
+          "type": "backend",
+          "label": "OrderService.x",
+          "edited": true,
+          "page": null
+        },
+        {
+          "id": "a1",
+          "type": "api",
+          "label": "invoice",
+          "edited": false,
+          "page": null
+        },
+        {
+          "id": "a2",
+          "type": "api",
+          "label": "invoiceSummary",
+          "edited": false,
+          "page": null
+        },
+        {
+          "id": "a3",
+          "type": "api",
+          "label": "addOrder",
+          "edited": false,
+          "page": null
+        },
+        {
+          "id": "c1",
+          "type": "component",
+          "label": "InvoiceDashboard",
+          "edited": true,
+          "page": null
+        },
+        {
+          "id": "c2",
+          "type": "component",
+          "label": "InvoiceQuery",
+          "edited": false,
+          "page": null
+        },
+        {
+          "id": "c3",
+          "type": "component",
+          "label": "OrderForm",
+          "edited": false,
+          "page": null
+        },
+        {
+          "id": "p1",
+          "type": "page",
+          "label": "Invoices",
+          "edited": false,
+          "page": "invoices"
+        },
+        {
+          "id": "p2",
+          "type": "page",
+          "label": "Orders",
+          "edited": false,
+          "page": "orders"
+        }
+      ],
+      "links": [
+        {
+          "source": "b1",
+          "target": "a1"
+        },
+        {
+          "source": "b2",
+          "target": "a2"
+        },
+        {
+          "source": "b3",
+          "target": "a3"
+        },
+        {
+          "source": "a1",
+          "target": "c1"
+        },
+        {
+          "source": "a2",
+          "target": "c2"
+        },
+        {
+          "source": "a3",
+          "target": "c3"
+        },
+        {
+          "source": "c1",
+          "target": "p1"
+        },
+        {
+          "source": "c2",
+          "target": "p1"
+        },
+        {
+          "source": "c3",
+          "target": "p2"
+        }
+      ]
+    },
+    {
+      "title": "Chart B",
+      "columns": [
+        "file",
+        "component",
+        "page"
+      ],
+      "nodes": [
+        {
+          "id": "f1",
+          "type": "file",
+          "label": "Constants.x",
+          "edited": true,
+          "page": null
+        },
+        {
+          "id": "k1",
+          "type": "component",
+          "label": "ReportTable",
+          "edited": false,
+          "page": null
+        },
+        {
+          "id": "q1",
+          "type": "page",
+          "label": "Reports",
+          "edited": false,
+          "page": "reports"
+        }
+      ],
+      "links": [
+        {
+          "source": "f1",
+          "target": "k1"
+        },
+        {
+          "source": "k1",
+          "target": "q1"
+        }
+      ]
+    }
+  ]
+}

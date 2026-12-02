@@ -1,0 +1,5 @@
+{
+  "first": ["vendor/react.production.min.js", "vendor/react-dom.production.min.js", "vendor/htm.js", "vendor/echarts.min.js"],
+  "last": ["app/app__root.js"],
+  "ignore": "(\\.test\\.js$|(^|/)_tests/|^node_modules/|^widgets/gallery/|^vendor/d3\\.min\\.js$)"
+}

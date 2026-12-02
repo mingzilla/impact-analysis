@@ -1,0 +1,10 @@
+.impact-viewer__overview__page-table { width: 100%; border-collapse: collapse; }
+.impact-viewer__overview__page-table th, .impact-viewer__overview__page-table td { text-align: left; padding: 4px 10px; border-top: 1px solid var(--line); overflow-wrap: anywhere; vertical-align: top; }
+.impact-viewer__overview__page-table th { background: var(--head); border-top: 0; }
+.impact-viewer__overview__page-table-none { margin: 0; color: var(--mute); }
+.impact-viewer__overview__page-table-sort { font: inherit; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mute); background: transparent; border: 0; padding: 0; cursor: pointer; }
+.impact-viewer__overview__page-table-page { font: inherit; color: var(--accent); background: transparent; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.impact-viewer__overview__page-table-page:hover { text-decoration: underline; }
+.impact-viewer__overview__page-table-coverage { font-weight: 600; }
+.impact-viewer__overview__page-table-coverage--yes { color: var(--yes); }
+.impact-viewer__overview__page-table-coverage--no { color: var(--no); }

@@ -1,0 +1,31 @@
+{
+  "contract": "4",
+  "badge": "predicted",
+  "badge_label": "predicted from ticket",
+  "title": "nothing reached",
+  "summary": {
+    "counts": [],
+    "verify": "Verify: nothing to open",
+    "gaps": []
+  },
+  "excluded": [],
+  "excluded_help": [],
+  "untraced": [],
+  "pages": [],
+  "tests": {
+    "api": [],
+    "api_command": null,
+    "automation": [],
+    "automation_command": null,
+    "api_note": null,
+    "automation_note": null
+  },
+  "method": [],
+  "row_columns": [
+    "apis",
+    "api_tests",
+    "components",
+    "ui_tests"
+  ],
+  "flows": []
+}

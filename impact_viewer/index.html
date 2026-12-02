@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; style-src 'self' file: 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>impact view</title>
+<link rel="stylesheet" href="widgets/impact_viewer.css">
+<link rel="stylesheet" href="widgets/impact_viewer__explorer.css">
+<link rel="stylesheet" href="widgets/impact_viewer__file_loader.css">
+<link rel="stylesheet" href="widgets/impact_viewer__flow.css">
+<link rel="stylesheet" href="widgets/impact_viewer__header.css">
+<link rel="stylesheet" href="widgets/impact_viewer__main.css">
+<link rel="stylesheet" href="widgets/impact_viewer__overview.css">
+<link rel="stylesheet" href="widgets/impact_viewer__overview__page_table.css">
+<link rel="stylesheet" href="widgets/impact_viewer__overview__tests.css">
+<link rel="stylesheet" href="widgets/impact_viewer__page_detail.css">
+<link rel="stylesheet" href="widgets/impact_viewer__problem.css">
+</head>
+<body>
+<div id="root"></div>
+<!-- scripts:start -->
+<script src="vendor/react.production.min.js"></script>
+<script src="vendor/react-dom.production.min.js"></script>
+<script src="vendor/htm.js"></script>
+<script src="vendor/echarts.min.js"></script>
+
+<script src="common/util/data_mirror.js"></script>
+<script src="common/util/mirror_inputs.js"></script>
+<script src="common/util/use_guard.js"></script>
+<script src="common/util/view_contract.js"></script>
+<script src="common/store/broadcaster.js"></script>
+<script src="common/store/central_store.js"></script>
+<script src="common/store/central_store_data.js"></script>
+<script src="common/store/change_detection.js"></script>
+<script src="common/store/immutable.js"></script>
+
+<script src="app/app_central_store_data.js"></script>
+
+<script src="widgets/impact_viewer.comp.js"></script>
+<script src="widgets/impact_viewer.util.js"></script>
+<script src="widgets/impact_viewer__explorer.comp.js"></script>
+<script src="widgets/impact_viewer__explorer.util.js"></script>
+<script src="widgets/impact_viewer__file_drop__dom.js"></script>
+<script src="widgets/impact_viewer__file_loader.comp.js"></script>
+<script src="widgets/impact_viewer__flow.comp.js"></script>
+<script src="widgets/impact_viewer__flow.util.js"></script>
+<script src="widgets/impact_viewer__header.comp.js"></script>
+<script src="widgets/impact_viewer__header.util.js"></script>
+<script src="widgets/impact_viewer__load__service.js"></script>
+<script src="widgets/impact_viewer__load__service.util.js"></script>
+<script src="widgets/impact_viewer__main.comp.js"></script>
+<script src="widgets/impact_viewer__main.util.js"></script>
+<script src="widgets/impact_viewer__overview.comp.js"></script>
+<script src="widgets/impact_viewer__overview.util.js"></script>
+<script src="widgets/impact_viewer__overview__page_table.comp.js"></script>
+<script src="widgets/impact_viewer__overview__page_table.util.js"></script>
+<script src="widgets/impact_viewer__overview__tests.comp.js"></script>
+<script src="widgets/impact_viewer__overview__tests.util.js"></script>
+<script src="widgets/impact_viewer__overview__tests__dom.js"></script>
+<script src="widgets/impact_viewer__page_detail.comp.js"></script>
+<script src="widgets/impact_viewer__page_detail.util.js"></script>
+<script src="widgets/impact_viewer__problem.comp.js"></script>
+<script src="widgets/impact_viewer__problem.util.js"></script>
+<script src="widgets/impact_viewer__store_data.js"></script>
+
+<script src="app/app__root.js"></script>
+<!-- scripts:end -->
+</body>
+</html>

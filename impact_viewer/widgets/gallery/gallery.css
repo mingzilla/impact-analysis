@@ -1,0 +1,5 @@
+.gallery { padding: 16px; display: grid; gap: 12px; }
+.gallery__bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.gallery__bar select, .gallery__bar input { font: inherit; }
+.gallery__problem { border: 1px solid var(--no); color: var(--no); border-radius: 6px; padding: 8px 12px; }
+.gallery__note { color: var(--mute); margin: 0; }

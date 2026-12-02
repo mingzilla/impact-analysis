@@ -1,0 +1,122 @@
+import json
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lib_view_contract import ViewContract
+
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
+
+VALID = ["small", "predicted", "sparse_page", "empty", "hub", "scale", "hostile", "chart_shapes", "page_flow_no_chain"]
+FIRST_PROBLEM = {
+    "unsupported": "contract",
+    "missing_field": "pages[0].apis",
+    "missing_top": "summary",
+    "wrong_type": "summary.counts[0].value",
+    "bad_reference": "pages[0].changed_files[1].symbol",
+    "empty_chain": "pages[0].trace[0]",
+    "one_item_chain": "pages[0].trace[0]",
+    "backward_link": "flows[0].links[9]",
+    "duplicate_link": "flows[0].links[9]",
+    "duplicate_column": "flows[0].columns",
+    "too_many_columns": "flows[0].columns",
+    "version_2": "contract",
+    "version_3": "contract",
+    "missing_page_flow": "pages[0].flow",
+    "bad_page_flow": "pages[0].flow.links[11]",
+    "page_flow_page_set": "pages[0].flow.nodes[0].page",
+}
+
+
+def load(name):
+    return json.loads((FIXTURES / f"{name}.json").read_text(encoding="utf-8"))
+
+
+class TestViewContract(unittest.TestCase):
+    def test_valid_fixtures_have_no_problem(self):
+        for name in VALID:
+            with self.subTest(name):
+                self.assertEqual(ViewContract.problems(load(name)), [])
+
+    def test_broken_fixtures_name_the_first_path(self):
+        for name, path in FIRST_PROBLEM.items():
+            with self.subTest(name):
+                self.assertEqual(ViewContract.first(load(name))[0], path)
+
+    def test_the_flow_of_a_page_is_checked_as_a_chart(self):
+        for change, path in [
+            (lambda f: f.__setitem__("columns", f["columns"][:1] * 2), "pages[0].flow.columns"),
+            (lambda f: f.__setitem__("columns", [str(i) for i in range(9)]), "pages[0].flow.columns"),
+            (lambda f: f["nodes"].append(dict(f["nodes"][0])), "pages[0].flow.nodes[%d].id"),
+            (lambda f: f["links"].append({"source": "nope", "target": f["nodes"][0]["id"]}), "pages[0].flow.links[%d].source"),
+            (lambda f: f["links"].append(dict(f["links"][0])), "pages[0].flow.links[%d]"),
+            (lambda f: f["nodes"][0].__setitem__("type", "nowhere"), "pages[0].flow.nodes[0].type"),
+        ]:
+            data = load("small")
+            flow = data["pages"][0]["flow"]
+            sizes = (len(flow["nodes"]), len(flow["links"]))
+            change(flow)
+            expected = path % (sizes[0] if ".nodes[%d]" in path else sizes[1]) if "%d" in path else path
+            with self.subTest(expected):
+                self.assertEqual(ViewContract.first(data)[0], expected)
+
+    def test_a_flow_that_every_page_must_have_is_not_optional(self):
+        data = load("small")
+        for page in data["pages"]:
+            del page["flow"]
+        self.assertEqual([path for path, _ in ViewContract.problems(data)], [f"pages[{i}].flow" for i in range(len(data["pages"]))])
+
+    def test_only_the_current_version_is_read(self):
+        for version in ("1", "2", "3", "5", 4):
+            data = load("small")
+            data["contract"] = version
+            with self.subTest(version):
+                self.assertEqual(ViewContract.first(data)[0], "contract")
+
+    def test_every_fixture_is_listed(self):
+        listed = set(VALID) | set(FIRST_PROBLEM)
+        self.assertEqual({p.stem for p in FIXTURES.glob("*.json")}, listed)
+
+    def test_duplicate_page_id_is_named(self):
+        data = load("small")
+        data["pages"][1]["id"] = data["pages"][0]["id"]
+        self.assertEqual(ViewContract.first(data)[0], "pages[1].id")
+
+    def test_unknown_test_page_is_named(self):
+        data = load("small")
+        data["tests"]["api"][0]["pages"] = ["nope"]
+        self.assertEqual(ViewContract.first(data)[0], "tests.api[0].pages[0]")
+
+    def test_unknown_flow_node_is_named(self):
+        data = load("small")
+        data["flows"][0]["links"].append({"source": "b1", "target": "zzz"})
+        self.assertEqual(ViewContract.first(data)[0], "flows[0].links[9].target")
+
+    def test_declaration_without_symbol_is_named(self):
+        data = load("small")
+        data["pages"][0]["changed_files"][0]["symbol"] = None
+        self.assertEqual(ViewContract.first(data)[0], "pages[0].changed_files[0].symbol")
+
+    def test_a_node_type_must_be_a_column(self):
+        data = load("small")
+        data["flows"][0]["nodes"][0]["type"] = "nope"
+        self.assertEqual(ViewContract.first(data)[0], "flows[0].nodes[0].type")
+
+    def test_nan_is_not_json(self):
+        with self.assertRaises(ValueError):
+            ViewContract.load('{"a": NaN}')
+        with self.assertRaises(ValueError):
+            ViewContract.load('{"a": Infinity}')
+
+    def test_a_number_is_not_a_boolean(self):
+        data = load("small")
+        data["flows"][0]["nodes"][0]["edited"] = 1
+        self.assertEqual(ViewContract.first(data)[0], "flows[0].nodes[0].edited")
+
+    def test_not_an_object(self):
+        self.assertEqual(ViewContract.first([])[0], "")
+
+
+if __name__ == "__main__":
+    unittest.main()

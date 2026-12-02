@@ -1,0 +1,18 @@
+.impact-viewer__file-loader {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 16px 12px;
+    border: 2px dashed var(--line);
+    border-radius: 8px;
+    color: var(--mute);
+    text-align: center;
+    cursor: pointer;
+}
+
+.impact-viewer__file-loader:hover, .impact-viewer__file-loader:focus-within { border-color: var(--accent); color: var(--ink); }
+.impact-viewer__file-loader__text { font-size: 13px; pointer-events: none; }
+.impact-viewer__file-loader__input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.impact-viewer__file-loader--compact { margin: 12px; padding: 12px 8px; }

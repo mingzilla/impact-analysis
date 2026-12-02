@@ -1,0 +1,2 @@
+.impact-viewer__main { height: 100vh; overflow-y: auto; box-sizing: border-box; padding: 16px; min-width: 0; }
+.impact-viewer__main__none { color: var(--mute); }

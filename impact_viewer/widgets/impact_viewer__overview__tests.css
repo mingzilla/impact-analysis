@@ -1,0 +1,18 @@
+.impact-viewer__overview__tests { display: grid; gap: 16px; }
+.impact-viewer__overview__tests-group { min-width: 0; }
+.impact-viewer__overview__tests-heading { margin: 0 0 4px; font-size: 15px; }
+.impact-viewer__overview__tests-count { color: var(--mute); font-weight: 400; }
+.impact-viewer__overview__tests-all { margin: 0 0 4px; }
+.impact-viewer__overview__tests-note { margin: 0 0 4px; color: var(--mute); font-size: 13px; }
+.impact-viewer__overview__tests-none { margin: 0; color: var(--mute); }
+.impact-viewer__overview__tests-table { width: 100%; border-collapse: collapse; }
+.impact-viewer__overview__tests-table th, .impact-viewer__overview__tests-table td { text-align: left; padding: 4px 10px; border-top: 1px solid var(--line); overflow-wrap: anywhere; vertical-align: top; }
+.impact-viewer__overview__tests-table th { background: var(--head); border-top: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mute); }
+.impact-viewer__overview__tests-command { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.impact-viewer__overview__tests-code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; background: var(--head); padding: 0 4px; border-radius: 3px; overflow-wrap: anywhere; }
+.impact-viewer__overview__tests-copy { font: inherit; font-size: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--ink); cursor: pointer; }
+.impact-viewer__overview__tests-feedback { font-size: 12px; color: var(--mute); }
+.impact-viewer__overview__tests-page { font: inherit; color: var(--accent); background: transparent; border: 0; padding: 0 8px 0 0; cursor: pointer; text-align: left; }
+.impact-viewer__overview__tests-page:hover { text-decoration: underline; }
+.impact-viewer__overview__tests-summary { cursor: pointer; font-size: 13px; color: var(--mute); }
+.impact-viewer__overview__tests-details { margin-top: 4px; }

@@ -1,0 +1,29 @@
+.impact-viewer__overview { display: grid; gap: 20px; max-width: 1100px; }
+.impact-viewer__overview__title { margin: 0; font-size: 20px; }
+.impact-viewer__overview__section { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
+.impact-viewer__overview__heading { margin: 0 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mute); }
+.impact-viewer__overview__count { font-weight: 400; }
+.impact-viewer__overview__none { margin: 0; color: var(--mute); }
+.impact-viewer__overview__counts { border-collapse: collapse; margin: 0 0 8px; }
+.impact-viewer__overview__counts th, .impact-viewer__overview__counts td { text-align: left; padding: 4px 16px 4px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.impact-viewer__overview__counts th { font-weight: 400; color: var(--mute); }
+.impact-viewer__overview__counts td { font-weight: 600; }
+.impact-viewer__overview__verify { margin: 0; font-weight: 600; }
+.impact-viewer__overview__gaps { margin: 0; padding-left: 20px; }
+.impact-viewer__overview__table { width: 100%; border-collapse: collapse; }
+.impact-viewer__overview__table th, .impact-viewer__overview__table td { text-align: left; padding: 4px 10px; border-top: 1px solid var(--line); overflow-wrap: anywhere; vertical-align: top; }
+.impact-viewer__overview__table th { background: var(--head); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mute); border-top: 0; }
+.impact-viewer__overview__file { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+.impact-viewer__overview__verdict { border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; font-size: 12px; white-space: nowrap; }
+.impact-viewer__overview__verdict--maybe-external { border-style: dashed; }
+.impact-viewer__overview__verdict--likely-dead { border-width: 2px; }
+.impact-viewer__overview__verdict--not-followed { border-style: dotted; }
+.impact-viewer__overview__charts { display: grid; gap: 16px; }
+.impact-viewer__overview__method-summary { cursor: pointer; font-weight: 600; }
+.impact-viewer__overview__help { margin-top: 12px; }
+.impact-viewer__overview__help-summary { cursor: pointer; font-weight: 600; }
+.impact-viewer__overview__method-title { margin: 12px 0 4px; font-size: 13px; color: var(--mute); }
+.impact-viewer__overview__statement { margin: 0 0 8px; color: var(--mute); }
+.impact-viewer__overview__verdicts { margin: 0 0 8px; display: grid; gap: 4px; }
+.impact-viewer__overview__verdicts dt { font-weight: 600; }
+.impact-viewer__overview__verdicts dd { margin: 0 0 0 16px; color: var(--mute); }

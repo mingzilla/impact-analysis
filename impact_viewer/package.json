@@ -1,0 +1,11 @@
+{
+  "name": "impact-analysis",
+  "private": true,
+  "description": "tests only: no build step, the app loads its own script files",
+  "scripts": {
+    "test": "node --test widgets/_tests/test__*.js common/util/_tests/test__*.js app/_tests/test__*.js"
+  },
+  "devDependencies": {
+    "jsdom": "31.0.1"
+  }
+}

@@ -1,0 +1,174 @@
+import json
+
+YES_NO = ("yes", "no")
+YES_NO_UNKNOWN = ("yes", "no", "unknown")
+ROW_KEYS = ("apis", "api_tests", "components", "ui_tests")
+VERDICTS = ("maybe external", "likely dead", "not followed")
+
+
+def _text(): return ("text",)
+def _bool(): return ("bool",)
+def _text_or_null(): return ("text_or_null",)
+def _enum(*values): return ("enum", values)
+def _list(item, minimum=0, maximum=None): return ("list", item, minimum, maximum)
+def _obj(**fields): return ("obj", fields)
+
+
+FLOW = _obj(
+    title=_text(),
+    columns=_list(_text(), 1, 8),
+    nodes=_list(_obj(id=_text(), type=_text(), label=_text(), edited=_bool(), page=_text_or_null())),
+    links=_list(_obj(source=_text(), target=_text())),
+)
+
+SPEC = _obj(
+    contract=_enum("4"),
+    badge=_enum("actual", "predicted"),
+    badge_label=_text(),
+    title=_text(),
+    summary=_obj(counts=_list(_obj(label=_text(), value=_text())), verify=_text(), gaps=_list(_text())),
+    row_columns=_list(_enum(*ROW_KEYS)),
+    excluded=_list(_obj(file=_text(), reason=_text(), users=_text(), threshold=_text())),
+    excluded_help=_list(_obj(title=_text(), reasons=_list(_obj(reason=_text(), level=_text(), meaning=_text())))),
+    untraced=_list(_obj(file=_text(), reason=_text(), verdict=_enum(*VERDICTS))),
+    pages=_list(_obj(
+        id=_text(), name=_text(), url=_text(), urls=_list(_text()), link=_text_or_null(),
+        coverage=_enum(*YES_NO),
+        automation=_list(_obj(name=_text(), reason=_text_or_null())),
+        row=_obj(**{key: _text() for key in ROW_KEYS}),
+        changed_files=_list(_obj(
+            label=_text(), file=_text(), symbol=_text_or_null(),
+            change=_enum("edited", "added", "removed"), level=_enum("declaration", "file"), level_label=_text())),
+        apis=_list(_obj(name=_text(), coverage=_enum(*YES_NO_UNKNOWN), tests=_list(_text()))),
+        components=_list(_obj(name=_text(), coverage=_enum(*YES_NO_UNKNOWN), tests=_list(_text()))),
+        trace=_list(_list(_obj(kind=_text(), label=_text(), note=_text_or_null()), 2)),
+        flow=FLOW,
+    )),
+    tests=_obj(
+        api=_list(_obj(name=_text(), apis=_list(_text()), pages=_list(_text()), command=_text_or_null(), note=_text_or_null())),
+        api_command=_text_or_null(),
+        api_note=_text_or_null(),
+        automation=_list(_obj(name=_text(), pages=_list(_text()), command=_text_or_null(), note=_text_or_null())),
+        automation_command=_text_or_null(),
+        automation_note=_text_or_null(),
+    ),
+    method=_list(_obj(title=_text(), columns=_list(_text()), rows=_list(_list(_text())))),
+    flows=_list(FLOW),
+)
+
+
+class ViewContract:
+    @staticmethod
+    def load(text):
+        def reject(constant):
+            raise ValueError(f"{constant} is not JSON")
+
+        return json.loads(text, parse_constant=reject)
+
+    @staticmethod
+    def problems(data):
+        found = []
+        if not isinstance(data, dict):
+            return [("", "the file is not an object")]
+        if data.get("contract") != "4" and "contract" in data:
+            return [("contract", f"unsupported contract {json.dumps(data['contract'])}")]
+        ViewContract.check_shape(SPEC, data, "", found)
+        if not found:
+            ViewContract.check_references(data, found)
+        return found
+
+    @staticmethod
+    def first(data):
+        found = ViewContract.problems(data)
+        return found[0] if found else None
+
+    @staticmethod
+    def check_shape(spec, value, path, found):
+        kind = spec[0]
+        if kind == "obj":
+            if not isinstance(value, dict):
+                found.append((path, "must be an object"))
+                return
+            for name, sub in spec[1].items():
+                child = f"{path}.{name}" if path else name
+                if name not in value:
+                    found.append((child, "is missing"))
+                else:
+                    ViewContract.check_shape(sub, value[name], child, found)
+        elif kind == "obj_or_null":
+            if value is not None:
+                ViewContract.check_shape(("obj", spec[1]), value, path, found)
+        elif kind == "list":
+            if not isinstance(value, list):
+                found.append((path, "must be a list"))
+                return
+            if len(value) < spec[2]:
+                found.append((path, f"must have at least {spec[2]} items"))
+            if spec[3] is not None and len(value) > spec[3]:
+                found.append((path, f"must have at most {spec[3]} items"))
+            for index, item in enumerate(value):
+                ViewContract.check_shape(spec[1], item, f"{path}[{index}]", found)
+        elif kind == "text":
+            if not isinstance(value, str):
+                found.append((path, "must be text"))
+        elif kind == "bool":
+            if not isinstance(value, bool):
+                found.append((path, "must be true or false"))
+        elif kind == "text_or_null":
+            if value is not None and not isinstance(value, str):
+                found.append((path, "must be text or null"))
+        elif kind == "enum":
+            if value not in spec[1]:
+                found.append((path, f"must be one of {', '.join(spec[1])}"))
+
+    @staticmethod
+    def check_references(data, found):
+        seen = {}
+        for index, page in enumerate(data["pages"]):
+            if page["id"] in seen:
+                found.append((f"pages[{index}].id", f"duplicate of pages[{seen[page['id']]}].id"))
+            seen.setdefault(page["id"], index)
+            for row, change in enumerate(page["changed_files"]):
+                where = f"pages[{index}].changed_files[{row}]"
+                if change["level"] == "file" and change["symbol"] is not None:
+                    found.append((f"{where}.symbol", "must be null when level is file"))
+                if change["level"] == "declaration" and change["symbol"] is None:
+                    found.append((f"{where}.symbol", "is required when level is declaration"))
+            ViewContract.check_flow(page["flow"], f"pages[{index}].flow", set(), True, found)
+        ids = set(seen)
+        for group in ("api", "automation"):
+            for index, test in enumerate(data["tests"][group]):
+                for slot, page_id in enumerate(test["pages"]):
+                    if page_id not in ids:
+                        found.append((f"tests.{group}[{index}].pages[{slot}]", f"unknown page id {json.dumps(page_id)}"))
+        for chart_index, chart in enumerate(data["flows"]):
+            ViewContract.check_flow(chart, f"flows[{chart_index}]", ids, False, found)
+
+    @staticmethod
+    def check_flow(chart, where, ids, of_page, found):
+        if len(set(chart["columns"])) != len(chart["columns"]):
+            found.append((f"{where}.columns", "must be unique"))
+        nodes = {}
+        seen_links = set()
+        for index, node in enumerate(chart["nodes"]):
+            if node["id"] in nodes:
+                found.append((f"{where}.nodes[{index}].id", "duplicate node id"))
+            nodes[node["id"]] = node
+            if node["type"] not in chart["columns"]:
+                found.append((f"{where}.nodes[{index}].type", "is not one of columns"))
+            if of_page and node["page"] is not None:
+                found.append((f"{where}.nodes[{index}].page", "must be null in the flow of a page"))
+            elif not of_page and node["page"] is not None and node["page"] not in ids:
+                found.append((f"{where}.nodes[{index}].page", f"unknown page id {json.dumps(node['page'])}"))
+        for index, link in enumerate(chart["links"]):
+            pair = (link["source"], link["target"])
+            if pair in seen_links:
+                found.append((f"{where}.links[{index}]", "is repeated"))
+            seen_links.add(pair)
+            for end in ("source", "target"):
+                if link[end] not in nodes:
+                    found.append((f"{where}.links[{index}].{end}", f"unknown node id {json.dumps(link[end])}"))
+            if link["source"] in nodes and link["target"] in nodes:
+                source, target = nodes[link["source"]]["type"], nodes[link["target"]]["type"]
+                if source in chart["columns"] and target in chart["columns"] and chart["columns"].index(source) >= chart["columns"].index(target):
+                    found.append((f"{where}.links[{index}]", "must go to a later column"))
