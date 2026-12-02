@@ -8,7 +8,7 @@ from lib_view_contract import ViewContract
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
-VALID = ["small", "predicted", "sparse_page", "empty", "hub", "scale", "hostile", "chart_shapes", "page_flow_no_chain", "color_slots"]
+VALID = ["small", "predicted", "sparse_page", "empty", "hub", "scale", "hostile", "chart_shapes", "page_flow_no_chain", "color_slots", "title"]
 FIRST_PROBLEM = {
     "unsupported": "contract",
     "missing_field": "pages[0].apis",
@@ -21,6 +21,7 @@ FIRST_PROBLEM = {
     "duplicate_link": "flows[0].links[9]",
     "duplicate_column": "flows[0].columns",
     "too_many_columns": "flows[0].columns",
+    "bad_title": "flows[0].nodes[0].title",
     "bad_color_slots_length": "flows[0].color_slots",
     "bad_color_slots_value": "flows[0].color_slots[0]",
     "version_2": "contract",

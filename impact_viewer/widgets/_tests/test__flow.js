@@ -139,7 +139,7 @@ test('the legend names the code changes mark only when a node has one, and puts 
 
 test('the tooltip escapes node and link text and says code change', () => {
     const hostile = '<img src=x onerror=alert(1)>';
-    const node = Mirror.tooltipHtml({ dataType: 'node', data: { text: hostile, edited: true } });
+    const node = Mirror.tooltipHtml({ dataType: 'node', data: { title: hostile, edited: true } });
     const edge = Mirror.tooltipHtml({ dataType: 'edge', data: { sourceText: hostile, targetText: '"><script>', value: '<b>' } });
     for (const out of [node, edge]) assert.ok(!out.includes('<img') && !out.includes('<script') && !out.includes('<b>'), out);
     assert.ok(node.includes('&lt;img') && node.endsWith('(code change)'));
@@ -174,6 +174,16 @@ test('a chart with one column and a chart with an empty column draw', () => {
 
 test('column colours come from the palette slots, in order, never cycled past the last', () => {
     assert.deepStrictEqual([0, 1, 2, 3, 7, 8, 20].map(Mirror.slot), [1, 2, 3, 4, 8, 8, 8]);
+});
+
+test('the hover of a node is its title and its label when there is no title, and a link hover uses the titles', () => {
+    const f = { ...chart('small'), nodes: chart('small').nodes.map((n, i) => (i === 0 ? { ...n, title: `${n.label} someMethod, otherMethod` } : n)) };
+    const mirror = Mirror.from(f, new Temp());
+    const option = Mirror.option(mirror, COLORS);
+    assert.deepStrictEqual(option.series[0].data.map((d) => d.title), f.nodes.map((n) => n.title || n.label));
+    assert.deepStrictEqual(option.series[0].data.map((d) => d.text), f.nodes.map((n) => n.label));
+    const link = option.series[0].links.find((l) => l.source === f.nodes[0].id);
+    assert.strictEqual(link.sourceText, f.nodes[0].title);
 });
 
 test('color_slots give a column its slot in the chart and in the legend, and absent slots follow the position', () => {

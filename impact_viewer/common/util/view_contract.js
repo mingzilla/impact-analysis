@@ -20,7 +20,7 @@ class ViewContract {
         const flow = () => objOf({
             title: text(),
             columns: listOf(text(), 1, 8),
-            nodes: listOf(objOf({ id: text(), type: text(), label: text(), edited: bool(), page: textOrNull() })),
+            nodes: listOf(objOf({ id: text(), type: text(), label: text(), edited: bool(), page: textOrNull(), title: optional(text()) })),
             links: listOf(objOf({ source: text(), target: text() })),
             color_slots: optional(listOf(int(1, 8))),
         });

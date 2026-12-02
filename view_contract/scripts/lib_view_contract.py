@@ -19,7 +19,7 @@ def _int(minimum, maximum): return ("int", minimum, maximum)
 FLOW = _obj(
     title=_text(),
     columns=_list(_text(), 1, 8),
-    nodes=_list(_obj(id=_text(), type=_text(), label=_text(), edited=_bool(), page=_text_or_null())),
+    nodes=_list(_obj(id=_text(), type=_text(), label=_text(), edited=_bool(), page=_text_or_null(), title=_optional(_text()))),
     links=_list(_obj(source=_text(), target=_text())),
     color_slots=_optional(_list(_int(1, 8))),
 )

@@ -53,7 +53,7 @@ class ImpactViewerFlowDataMirror extends DataMirror {
         return {
             nodes: flow.nodes.map((node) => {
                 const column = ImpactViewerFlowDataMirror.columnOf(flow, node);
-                return { name: node.id, label: node.label, column, slot: slots[column], edited: node.edited, page: node.page };
+                return { name: node.id, label: node.label, title: node.title || node.label, column, slot: slots[column], edited: node.edited, page: node.page };
             }),
             links: flow.links.map((link) => ({ source: link.source, target: link.target, value: 1 })),
         };
@@ -62,7 +62,7 @@ class ImpactViewerFlowDataMirror extends DataMirror {
     static collapsedSeries(flow, counts) {
         const slots = ImpactViewerFlowDataMirror.slots(flow);
         return {
-            nodes: flow.columns.map((column, index) => ({ name: `column:${index}`, label: `${column} (${counts[index]})`, column: index, slot: slots[index], edited: false, page: null })).filter((node) => counts[node.column] > 0),
+            nodes: flow.columns.map((column, index) => ({ name: `column:${index}`, label: `${column} (${counts[index]})`, title: `${column} (${counts[index]})`, column: index, slot: slots[index], edited: false, page: null })).filter((node) => counts[node.column] > 0),
             links: ImpactViewerFlowDataMirror.columnLinks(flow).map((link) => ({ source: `column:${link.from}`, target: `column:${link.to}`, value: link.value })),
         };
     }
@@ -85,7 +85,7 @@ class ImpactViewerFlowDataMirror extends DataMirror {
     static tooltipHtml(info) {
         const escape = ImpactViewerFlowDataMirror.escape;
         if (info.dataType === 'edge') return `${escape(info.data.sourceText)} to ${escape(info.data.targetText)}: ${escape(info.data.value)}`;
-        return escape(info.data.text) + (info.data.edited ? ' (code change)' : '');
+        return escape(info.data.title) + (info.data.edited ? ' (code change)' : '');
     }
 
     static labelText(info) {
@@ -93,7 +93,7 @@ class ImpactViewerFlowDataMirror extends DataMirror {
     }
 
     static option(mirror, colors) {
-        const textOf = new Map(mirror.series.nodes.map((node) => [node.name, node.label]));
+        const textOf = new Map(mirror.series.nodes.map((node) => [node.name, node.title]));
         return {
             animation: false,
             tooltip: { trigger: 'item', triggerOn: 'mousemove', confine: true, formatter: ImpactViewerFlowDataMirror.tooltipHtml },
@@ -114,6 +114,7 @@ class ImpactViewerFlowDataMirror extends DataMirror {
                 data: mirror.series.nodes.map((node) => ({
                     name: node.name,
                     text: node.label,
+                    title: node.title,
                     page: node.page,
                     depth: node.column,
                     edited: node.edited,

@@ -3,7 +3,7 @@ const assert = require('node:assert');
 const JsdomHarness = require('./jsdom_harness.js');
 const ViewContract = require('../../common/util/view_contract.js');
 
-const VALID = ['small', 'predicted', 'sparse_page', 'empty', 'hub', 'scale', 'hostile', 'chart_shapes', 'page_flow_no_chain', 'color_slots'];
+const VALID = ['small', 'predicted', 'sparse_page', 'empty', 'hub', 'scale', 'hostile', 'chart_shapes', 'page_flow_no_chain', 'color_slots', 'title'];
 const BROKEN = JsdomHarness.fixtureNames().filter((name) => !VALID.includes(name));
 const parse = (name) => JSON.parse(JsdomHarness.fixtureText(name));
 
