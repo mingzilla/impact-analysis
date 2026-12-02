@@ -1,17 +1,22 @@
-## What this is
+# impact_viewer
 
-- [PURPOSE] the page that shows a view file (`../view_contract/contract.md`): drop a view file on the window, or choose one. Project agnostic: a word of a project in this folder is a defect
-- [ISOLATED] no python, no command line tool. It needs a browser; the tests need node. It reads `../view_contract/fixtures` (gallery and tests) and nothing else outside this folder
+The page that shows a view file (format: `../view_contract/contract.md`). Open [the online viewer](https://mingzilla.github.io/impact-analysis/impact_viewer/index.html), then drop a view file on the window or choose one. The file is read in the browser and is not uploaded.
 
-## Commands
+No build step and no dependency: plain script files, with react, htm and echarts under `vendor/`.
 
-Run from this folder.
+## Use
 
-- [TESTS] `npm install` once (jsdom is a dev dependency of the tests only; the app has no build step and no dependency), then `npm test`
-- [APP] the page has a content security policy (decisions.md CSP). `index.html` opens from disk (the picker and the drop work) or served (`?data=/path/to/view.json` also works). After a js file is added or removed, run `node <frontend skill>/_meta/scripts/assemble/assemble_scripts.js --html index.html --root .` (it reads `assemble.config.json`); `--check` exits 1 when the script tags are out of date
-- [GALLERY] serve the parent folder: `python3 -m http.server 8765` in `impact-analysis/`, then open `http://127.0.0.1:8765/impact_viewer/widgets/gallery/page_detail.html` or `.../flow.html`. Pick a fixture or a view file. `?data=/path/to/view.json` loads a view file from the same server. Opened from disk, only the file picker works
+- **Online:** the link above. `?data=<url of a view file>` loads a file from the same site, for example `index.html?data=/impact-analysis/view_contract/fixtures/small.json`
+- **From disk:** open `index.html`. The picker and the drop work; `?data=` does not
+- **Gallery:** each component alone, with the sample files of `../view_contract/fixtures`. Serve the parent folder (`python3 -m http.server 8765` in `impact-analysis/`) and open `http://127.0.0.1:8765/impact_viewer/widgets/gallery/page_detail.html` or `.../flow.html`. `?runs=<folder url>` lists the view files of a folder
+
+## Develop
+
+- **Tests:** `npm install` once (jsdom, for the tests only), then `npm test`
+- **Script tags:** `index.html` lists its script files in order. After a js file is added or removed, regenerate the list with `assemble_scripts.js --html index.html --root .` (it reads `assemble.config.json`; `--check` exits 1 when the list is out of date)
 
 ## Layout
 
-- [CODE] `index.html`, `app/` (the root and the store data of the app), `common/util/` and `common/store/` (the frontend base and the js contract check), `widgets/` (one component per file pair, `<module>__<block>.comp.js` and `.util.js`, each with a gallery page in `widgets/gallery/`), `vendor/` (react, react-dom, htm, echarts)
-- [DECISIONS] `decisions.md`
+- `index.html`, `app/` (root and store data), `common/` (store base, js contract check), `widgets/` (one component per file pair, `<module>__<block>.comp.js` and `.util.js`, each with a gallery page in `widgets/gallery/`), `vendor/`
+- `decisions.md` - why it is built this way
+- Reads nothing outside the repo except `../view_contract/fixtures` (gallery and tests)
