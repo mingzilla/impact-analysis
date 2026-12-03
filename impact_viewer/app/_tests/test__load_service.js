@@ -29,7 +29,7 @@ test('a failing file clears the view and says why, and a good file clears the pr
     await service.loadFile(file('missing_field.json', fixture('missing_field')));
     assert.strictEqual(items().view, null);
     assert.strictEqual(items().problem, 'missing_field.json: pages[0].apis is missing');
-    await service.loadFile(file('predicted.json', fixture('predicted')));
+    await service.loadFile(file('sections.json', fixture('sections')));
     assert.strictEqual(items().problem, '');
     assert.notStrictEqual(items().view, null);
 });

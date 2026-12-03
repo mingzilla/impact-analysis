@@ -1,0 +1,103 @@
+{
+  "contract": "6",
+  "title": "nothing reached",
+  "references": [],
+  "overview_sections": [
+    {
+      "page_section_id": "how_to_use",
+      "title": "How to use this report",
+      "display_style": "bullets",
+      "is_collapsed": true,
+      "content": [
+        "this change has these changes",
+        "it affects these apis",
+        "it affects these pages",
+        "there are api tests to run",
+        "there are automation tests for those pages or some of them do not have automation"
+      ]
+    },
+    {
+      "page_section_id": "summary",
+      "title": "Summary",
+      "display_style": "table",
+      "is_collapsed": false,
+      "content": {
+        "header": [
+          "Measure",
+          "Value"
+        ],
+        "rows": [],
+        "footer": "Verify: nothing to open"
+      }
+    },
+    {
+      "page_section_id": "team_notes",
+      "title": "Notes of the team",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    },
+    {
+      "page_section_id": "pages_affected",
+      "title": "Pages affected by the code changes",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    },
+    {
+      "page_section_id": "automation_coverage",
+      "title": "Automation coverage of the affected pages",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    },
+    {
+      "page_section_id": "gaps",
+      "title": "Gaps",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    },
+    {
+      "page_section_id": "tests_to_run",
+      "title": "Automation tests to run",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    },
+    {
+      "page_section_id": "excluded",
+      "title": "Changes excluded from tracing",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    },
+    {
+      "page_section_id": "no_known_impact",
+      "title": "Code changes with no known impact",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    }
+  ],
+  "gaps": [],
+  "excluded": [],
+  "excluded_help": [],
+  "untraced": [],
+  "pages": [],
+  "tests": {
+    "api": [],
+    "api_command": null,
+    "automation": [],
+    "automation_command": null,
+    "api_note": null,
+    "automation_note": null
+  },
+  "row_columns": [
+    "apis",
+    "api_tests",
+    "components",
+    "ui_tests"
+  ],
+  "flows": []
+}

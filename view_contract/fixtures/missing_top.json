@@ -1,8 +1,8 @@
 {
-  "contract": "5",
-  "badge": "actual",
-  "badge_label": "actual changes",
+  "contract": "6",
   "title": "Change 0001 · small fixture",
+  "references": [],
+  "gaps": [],
   "excluded": [],
   "excluded_help": [],
   "untraced": [
@@ -586,21 +586,6 @@
     "api_note": null,
     "automation_note": null
   },
-  "method": [
-    {
-      "title": "1. Changed files to apis",
-      "columns": [
-        "changed",
-        "apis found"
-      ],
-      "rows": [
-        [
-          "4",
-          "5"
-        ]
-      ]
-    }
-  ],
   "row_columns": [
     "apis",
     "api_tests",

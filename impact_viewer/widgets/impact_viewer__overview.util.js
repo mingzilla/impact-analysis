@@ -1,12 +1,11 @@
 class ImpactViewerOverviewWords {
-    static SECTIONS = {
-        charts: { title: 'Pages affected by the code changes', statement: 'How the code changes reach the pages: each chart reads from the left, a code change, to the right, the pages it can affect.' },
-        pages: { title: 'Automation coverage of the affected pages', statement: 'Each row is one affected page, with the apis and components that lead to it, and whether an automation test covers it.' },
-        tests: { title: 'Automation tests to run', statement: 'These are the existing automation tests that cover the affected pages. Run them to make sure they pass.' },
-        excluded: { title: 'Changes excluded from tracing', statement: 'These changes are at file level and many files use them, so tracing them would flag most pages. Run a broad regression for them instead of reading a chain.' },
-        untraced: { title: 'Code changes with no known impact', statement: 'The analysis found no path from these changes to a page. Their impact is not known, which is not the same as no impact.' },
-        gaps: { title: 'Gaps', statement: 'What the analysis could not cover, apart from what the sections above already show.' },
-        method: { title: 'How this was built', statement: null },
+    static STATEMENTS = {
+        pages_affected: 'How the code changes reach the pages: each chart reads from the left, a code change, to the right, the pages it can affect.',
+        automation_coverage: 'Each row is one affected page, with the apis and components that lead to it, and whether an automation test covers it.',
+        tests_to_run: 'These are the existing automation tests that cover the affected pages. Run them to make sure they pass.',
+        excluded: 'These changes are at file level and many files use them, so tracing them would flag most pages. Run a broad regression for them instead of reading a chain.',
+        no_known_impact: 'The analysis found no path from these changes to a page. Their impact is not known, which is not the same as no impact.',
+        gaps: 'What the analysis could not cover, apart from what the sections above already show.',
     };
 
     static VERDICTS = [
@@ -26,36 +25,47 @@ class ImpactViewerOverviewWords {
 class ImpactViewerOverviewGuard {
     static getDataDeps(centralStoreData) {
         const view = centralStoreData.impactViewerStoreData.activeItems.view;
-        return [view, view && view.summary, view && view.untraced, view && view.flows, view && view.method, view && view.excluded, view && view.excluded_help];
+        return [view && view.overview_sections, view && view.references, view && view.gaps, view && view.untraced, view && view.flows, view && view.excluded, view && view.excluded_help];
     }
 
     static fromDeps(deps) {
-        const [, summary, untraced, flows, method, excluded, excludedHelp] = deps;
-        return { summary, untraced, flows, method, excluded, excludedHelp };
+        const [sections, references, gaps, untraced, flows, excluded, excludedHelp] = deps;
+        return { sections, references, gaps, untraced, flows, excluded, excludedHelp };
     }
 }
 
 class ImpactViewerOverviewDataMirror extends DataMirror {
     static VERDICT_MODIFIERS = new Map([['maybe external', 'maybe-external'], ['likely dead', 'likely-dead'], ['not followed', 'not-followed']]);
 
+    static openable(link) {
+        return typeof link === 'string' && /^https?:\/\//.test(link) ? link : null;
+    }
+
+    static section(section, index) {
+        const cells = (row) => row.map((text, cell) => ({ key: cell, text }));
+        const content = section.content;
+        return {
+            key: index,
+            id: section.page_section_id,
+            title: section.title,
+            style: section.display_style,
+            collapsed: section.is_collapsed,
+            bullets: section.display_style === 'bullets' ? content.map((text, line) => ({ key: line, text })) : [],
+            table: section.display_style === 'table' ? { header: cells(content.header), rows: content.rows.map((row, line) => ({ key: line, cells: cells(row) })), footer: content.footer } : null,
+        };
+    }
+
     static from(guard) {
         return new ImpactViewerOverviewDataMirror({
             uiState: {
-                verify: guard.summary.verify,
-                gapCount: guard.summary.gaps.length,
+                gapCount: guard.gaps.length,
                 untracedCount: guard.untraced.length,
                 excludedCount: guard.excluded.length,
                 flowCount: guard.flows.length,
-                methodCount: guard.method.length,
             },
-            methods: guard.method.map((table, index) => ({
-                key: index,
-                title: table.title,
-                columns: table.columns.map((text, column) => ({ key: column, text })),
-                rows: table.rows.map((row, line) => ({ key: line, cells: row.map((text, cell) => ({ key: cell, text })) })),
-            })),
-            counts: guard.summary.counts.map((count) => ({ label: count.label, value: count.value })),
-            gaps: guard.summary.gaps.map((text, index) => ({ key: index, text })),
+            sections: guard.sections.map((section, index) => ImpactViewerOverviewDataMirror.section(section, index)),
+            references: guard.references.map((reference, index) => ({ key: index, label: reference.label, link: ImpactViewerOverviewDataMirror.openable(reference.link), title: reference.title })),
+            gaps: guard.gaps.map((text, index) => ({ key: index, text })),
             excludedHelp: guard.excludedHelp.map((help, index) => ({ key: index, title: help.title, reasons: help.reasons.map((reason, line) => ({ key: line, reason: reason.reason, level: reason.level, meaning: reason.meaning })) })),
             excludedRows: guard.excluded.map((row, index) => ({ key: index, file: row.file, reason: row.reason, users: row.users, threshold: row.threshold })),
             untracedRows: guard.untraced.map((row, index) => ({

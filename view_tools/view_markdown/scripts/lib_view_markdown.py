@@ -14,7 +14,7 @@ class ViewMarkdown:
 
     @staticmethod
     def render(view):
-        out = [f"# {view['title']}", "", f"Badge: {view['badge_label']} ({view['badge']})", ""]
+        out = [f"# {view['title']}", ""]
         out += ViewMarkdown.summary(view)
         out += ViewMarkdown.pages_table(view)
         out += ViewMarkdown.excluded(view)
@@ -22,15 +22,15 @@ class ViewMarkdown:
         out += ViewMarkdown.tests(view)
         for page in view["pages"]:
             out += ViewMarkdown.page(page)
-        out += ViewMarkdown.method(view)
         return "\n".join(out).rstrip("\n") + "\n"
 
     @staticmethod
     def summary(view):
-        summary = view["summary"]
-        out = ["## Summary", "", summary["verify"], ""]
-        out += ViewMarkdown.table(["what", "count"], [[c["label"], c["value"]] for c in summary["counts"]])
-        out += ["", "Gaps:"] + ([f"- {g}" for g in summary["gaps"]] or ["- none"]) + [""]
+        summary = next((section["content"] for section in view["overview_sections"] if section["page_section_id"] == "summary"), None)
+        out = ["## Summary", ""]
+        if summary is not None:
+            out += ViewMarkdown.table(summary["header"], summary["rows"]) + [""] + ([summary["footer"], ""] if summary["footer"] is not None else [])
+        out += ["Gaps:"] + ([f"- {g}" for g in view["gaps"]] or ["- none"]) + [""]
         return out
 
     @staticmethod
@@ -88,10 +88,3 @@ class ViewMarkdown:
     @staticmethod
     def hop(item):
         return f"{item['label']} [{item['kind']}]" + (f" ({item['note']})" if item["note"] else "")
-
-    @staticmethod
-    def method(view):
-        out = ["## How this was built", ""]
-        for table in view["method"]:
-            out += [f"### {table['title']}", ""] + ViewMarkdown.table(table["columns"], table["rows"]) + [""]
-        return out if view["method"] else []

@@ -3,7 +3,7 @@ const assert = require('node:assert');
 const JsdomHarness = require('./jsdom_harness.js');
 const ViewContract = require('../../common/util/view_contract.js');
 
-const VALID = ['small', 'predicted', 'sparse_page', 'empty', 'hub', 'scale', 'hostile', 'chart_shapes', 'page_flow_no_chain', 'color_slots', 'title'];
+const VALID = ['small', 'sections', 'sparse_page', 'empty', 'hub', 'scale', 'hostile', 'chart_shapes', 'page_flow_no_chain', 'color_slots', 'title'];
 const BROKEN = JsdomHarness.fixtureNames().filter((name) => !VALID.includes(name));
 const parse = (name) => JSON.parse(JsdomHarness.fixtureText(name));
 
@@ -23,12 +23,11 @@ test('the app starts empty: no file loaded, a picker, no header', () => withApp(
     assert.strictEqual(app.ui('problem'), null);
 }));
 
-test('every valid fixture dropped on the window shows its title, badge and page count', () => withApp(async (app) => {
+test('every valid fixture dropped on the window shows its title and page count', () => withApp(async (app) => {
     for (const name of VALID) {
         await app.load(name);
         const view = parse(name);
         assert.strictEqual(app.ui('header.title').textContent, view.title, name);
-        assert.strictEqual(app.ui('header.badge').textContent, view.badge_label, name);
         assert.strictEqual(app.ui('explorer.heading').textContent, `Pages (${view.pages.length})`, name);
         assert.strictEqual(app.uiAll('explorer.page:').length, view.pages.length, name);
         assert.strictEqual(app.ui('problem'), null, name);
@@ -82,8 +81,8 @@ test('the picker loads a file as the drop does', () => withApp(async (app) => {
     app.pick(app.file('small.json', JsdomHarness.fixtureText('small')));
     await app.waitFor(() => app.ui('header') !== null, 'picker did not load');
     assert.strictEqual(app.ui('header.title').textContent, parse('small').title);
-    app.pick(app.file('predicted.json', JsdomHarness.fixtureText('predicted')));
-    await app.waitFor(() => app.ui('header.title').textContent === parse('predicted').title, 'second picker file did not load');
+    app.pick(app.file('sections.json', JsdomHarness.fixtureText('sections')));
+    await app.waitFor(() => app.ui('header.title').textContent === parse('sections').title, 'second picker file did not load');
 }));
 
 test('a drop with no file changes nothing', () => withApp(async (app) => {

@@ -74,23 +74,9 @@ test('a page button of a test selects the page', () => withView('small', async (
     assert.strictEqual(app.ui(`explorer.page:${test.pages[0]}`).getAttribute('aria-current'), 'page');
 }));
 
-test('how this was built is folded, holds every table, and says none when the file has none', () => withView('small', async (app, view) => {
-    const details = app.ui('overview.method.toggle').parentElement;
-    assert.strictEqual(details.open, false);
-    assert.strictEqual(details.querySelectorAll('table').length, view.method.length);
-    app.click('overview.method.toggle');
-    assert.strictEqual(details.open, true);
-    view.method.forEach((table, index) => {
-        const rows = [...details.querySelectorAll('table')[index].querySelectorAll('tbody tr')];
-        assert.deepStrictEqual(rows.map((row) => [...row.querySelectorAll('td')].map((td) => td.textContent)), table.rows);
-    });
-    await app.load('empty');
-    await app.waitFor(() => app.ui('overview.method') !== null && /none/.test(app.ui('overview.method').textContent), 'no "none" for the method');
-}));
-
 test('there is one chart for each flow of the file, with its nodes', () => withView('chart_shapes', async (app, view) => {
     assert.ok(view.flows.length >= 2);
-    assert.strictEqual(app.ui('overview.charts').querySelectorAll('section.impact-viewer__flow').length, view.flows.length);
+    assert.strictEqual(app.ui('overview.pages_affected').querySelectorAll('section.impact-viewer__flow').length, view.flows.length);
     view.flows.filter((flow) => flow.links.length > 0).forEach((flow) => {
         const stub = app.ui(`chart-stub.${flow.title}`);
         assert.ok(stub, flow.title);
@@ -113,7 +99,7 @@ test('a click on a page node of a chart selects that page', () => withView('smal
 }));
 
 test('a view with no chart says none for the charts', () => withView('empty', async (app) => {
-    assert.match(app.ui('overview.charts').textContent, /none/);
+    assert.match(app.ui('overview.pages_affected').textContent, /none/);
 }));
 
 test('the large chart is handed the whole flow: the host decides how to draw it', () => withView('scale', async (app, view) => {

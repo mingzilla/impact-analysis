@@ -10,7 +10,7 @@ sys.path.insert(0, str(HERE))
 from lib_view_overview_md import ViewOverviewMd
 
 FIXTURES = HERE.parents[2] / "view_contract" / "fixtures"
-RENDERABLE = ["small", "predicted", "sparse_page", "empty", "hub", "hostile", "scale", "chart_shapes", "page_flow_no_chain"]
+RENDERABLE = ["small", "sections", "sparse_page", "empty", "hub", "hostile", "scale", "chart_shapes", "page_flow_no_chain"]
 TITLES = ["## Summary"] + [f"## {title}" for title, _ in ViewOverviewMd.SECTIONS.values()]
 
 
@@ -41,6 +41,37 @@ class TestViewOverviewMd(unittest.TestCase):
                 self.assertNotIn("How this was built", text)
                 for title in ["## Summary", "## Pages affected", "## Automation coverage", "## Automation tests to run", "## Code changes with no known impact"]:
                     self.assertIn(title, text)
+
+    def test_the_sections_follow_the_list_of_the_file_with_every_section_open_and_no_badge(self):
+        view = load("small")
+        text = ViewOverviewMd.render(view)
+        headings = [line[3:] for line in text.split("\n") if line.startswith("## ")]
+        self.assertEqual(headings, [section["title"] for section in view["overview_sections"] if section["page_section_id"] != "gaps" or view["gaps"]])
+        self.assertNotIn("Badge:", text)
+        self.assertIn("- this change has these changes", text)
+        self.assertIn("| Measure | Value |", text)
+        self.assertIn(view["overview_sections"][1]["content"]["footer"], text)
+
+    def test_the_footer_of_the_summary_follows_its_table(self):
+        view = load("small")
+        footer = next(s for s in view["overview_sections"] if s["page_section_id"] == "summary")["content"]["footer"]
+        text = ViewOverviewMd.render(view)
+        self.assertGreater(text.index(footer), text.index("| automation features | 2 |"))
+
+    def test_a_fixed_section_left_out_of_the_list_is_not_drawn(self):
+        view = load("small")
+        view["overview_sections"] = [s for s in view["overview_sections"] if s["page_section_id"] != "tests_to_run"]
+        self.assertNotIn("## Automation tests to run", ViewOverviewMd.render(view))
+
+    def test_the_references_are_one_line_of_links_for_http_and_text_for_any_other_link(self):
+        view = load("small")
+        self.assertEqual(ViewOverviewMd.render(view).split("\n")[2], "[Change 42](https://example.com/changes/42) · TICKET-7")
+        hostile = ViewOverviewMd.render(load("hostile"))
+        line = hostile.split("\n")[2]
+        self.assertNotIn("](javascript", line)
+        self.assertNotIn("<", line)
+        self.assertNotIn(">", line)
+        self.assertIn("(https://example.com/?a=1&b=%3C2%3E)", line)
 
     def test_the_excluded_changes_are_a_table_before_the_untraced_changes(self):
         view = load("small")
@@ -130,6 +161,7 @@ class TestViewOverviewMd(unittest.TestCase):
         view = load("small")
         view["title"] = "x\n# heading\n```"
         view["pages"][0]["name"] = "[open](javascript:alert(1))"
+        view["references"] = []
         text = ViewOverviewMd.render(view)
         prose = re.sub(r"```mermaid.*?```", "", text, flags=re.S)
         self.assertNotIn("](", prose.replace("\\]", ""))

@@ -158,7 +158,7 @@ test('the file name is the hover title of a changed file', () => {
 });
 
 test('every page of every valid fixture draws its name and sections', () => {
-    for (const name of ['small', 'predicted', 'sparse_page', 'hub', 'hostile', 'scale']) {
+    for (const name of ['small', 'sections', 'sparse_page', 'hub', 'hostile', 'scale']) {
         for (const p of load(name).pages) {
             const r = render(p);
             assert.ok(r.text.includes(p.name), `${name} ${p.id}`);

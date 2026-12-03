@@ -74,12 +74,19 @@ test('a row key that the labels do not know is shown as it is', () => {
     assert.strictEqual(Mirror.from(guardOf(data)).headers[0].label, 'other');
 });
 
-test('the overview mirror: counts, verify, gaps and untraced rows as the file gives them', () => {
+const overviewGuard = (data, untraced = data.untraced) => ImpactViewerOverviewGuard.fromDeps([data.overview_sections, data.references, data.gaps, untraced, data.flows, data.excluded, data.excluded_help]);
+
+test('the overview mirror: sections, references, gaps and untraced rows as the file gives them', () => {
     const data = view('small');
-    const mirror = ImpactViewerOverviewDataMirror.from(ImpactViewerOverviewGuard.fromDeps([data, data.summary, data.untraced, data.flows, data.method, data.excluded, data.excluded_help]));
-    assert.deepStrictEqual(mirror.counts, data.summary.counts);
-    assert.strictEqual(mirror.uiState.verify, data.summary.verify);
-    assert.deepStrictEqual(mirror.gaps.map((g) => g.text), data.summary.gaps);
+    const mirror = ImpactViewerOverviewDataMirror.from(overviewGuard(data));
+    assert.deepStrictEqual(mirror.sections.map((s) => [s.id, s.title, s.style, s.collapsed]), data.overview_sections.map((s) => [s.page_section_id, s.title, s.display_style, s.is_collapsed]));
+    const summary = mirror.sections.find((s) => s.id === 'summary');
+    assert.deepStrictEqual(summary.table.header.map((c) => c.text), data.overview_sections.find((s) => s.page_section_id === 'summary').content.header);
+    assert.deepStrictEqual(summary.table.rows.map((r) => r.cells.map((c) => c.text)), data.overview_sections.find((s) => s.page_section_id === 'summary').content.rows);
+    assert.strictEqual(summary.table.footer, data.overview_sections.find((s) => s.page_section_id === 'summary').content.footer);
+    assert.deepStrictEqual(mirror.sections.find((s) => s.id === 'how_to_use').bullets.map((b) => b.text), data.overview_sections.find((s) => s.page_section_id === 'how_to_use').content);
+    assert.deepStrictEqual(mirror.references.map((r) => [r.label, r.link, r.title]), data.references.map((r) => [r.label, r.link, r.title]));
+    assert.deepStrictEqual(mirror.gaps.map((g) => g.text), data.gaps);
     assert.deepStrictEqual(mirror.untracedRows.map((r) => [r.file, r.reason, r.verdict]), data.untraced.map((u) => [u.file, u.reason, u.verdict]));
     assert.deepStrictEqual(mirror.untracedRows.map((r) => r.modifier), ['not-followed', 'likely-dead', 'maybe-external']);
     assert.deepStrictEqual(mirror.excludedRows.map((r) => [r.file, r.reason, r.users, r.threshold]), data.excluded.map((e) => [e.file, e.reason, e.users, e.threshold]));
@@ -90,6 +97,13 @@ test('the overview mirror: counts, verify, gaps and untraced rows as the file gi
 test('an unknown verdict word gets the not-followed style', () => {
     const data = view('small');
     const untraced = [{ file: 'f', reason: 'r', verdict: '__proto__' }];
-    const mirror = ImpactViewerOverviewDataMirror.from(ImpactViewerOverviewGuard.fromDeps([data, data.summary, untraced, data.flows, data.method, data.excluded, data.excluded_help]));
+    const mirror = ImpactViewerOverviewDataMirror.from(overviewGuard(data, untraced));
     assert.strictEqual(mirror.untracedRows[0].modifier, 'not-followed');
+});
+
+test('only a link that starts with http or https is a link of a reference, any other is null and drawn as text', () => {
+    const openable = ImpactViewerOverviewDataMirror.openable;
+    assert.strictEqual(openable('https://a.b/c'), 'https://a.b/c');
+    assert.strictEqual(openable('http://a.b'), 'http://a.b');
+    for (const bad of ['javascript:alert(1)', 'data:text/html,x', '//a.b', 'ftp://a.b', ' https://a.b', 'HTTPS://A.B', null, 5, undefined]) assert.strictEqual(openable(bad), null, String(bad));
 });

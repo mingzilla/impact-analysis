@@ -8,7 +8,7 @@ sys.path.insert(0, str(HERE))
 from lib_view_markdown import ViewMarkdown
 
 FIXTURES = HERE.parents[2] / "view_contract" / "fixtures"
-RENDERABLE = ["small", "predicted", "sparse_page", "empty", "hub", "hostile", "scale"]
+RENDERABLE = ["small", "sections", "sparse_page", "empty", "hub", "hostile", "scale"]
 
 
 def load(name):
@@ -26,6 +26,13 @@ class TestViewMarkdown(unittest.TestCase):
         self.assertEqual(positions, sorted(positions))
         self.assertNotIn("- link:", text)
         self.assertEqual(ViewMarkdown.page(reports).count("### Open in"), 0)
+
+    def test_the_footer_of_the_summary_follows_its_table(self):
+        view = load("small")
+        footer = next(s for s in view["overview_sections"] if s["page_section_id"] == "summary")["content"]["footer"]
+        text = ViewMarkdown.render(view)
+        self.assertGreater(text.index(footer), text.index("| Measure | Value |"))
+        self.assertGreater(text.index(footer), text.index("| automation features | 2 |"))
 
     def test_every_page_file_command_and_chain_is_in_the_text(self):
         for name in RENDERABLE:

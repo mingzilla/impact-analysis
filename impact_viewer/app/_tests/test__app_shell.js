@@ -14,9 +14,9 @@ async function withView(name, run) {
     }
 }
 
-test('the overview is first and selected; it shows the verify line', () => withView('small', async (app, view) => {
+test('the overview is first and selected; it shows the footer of the summary', () => withView('small', async (app, view) => {
     assert.strictEqual(app.ui('explorer.overview').getAttribute('aria-current'), 'page');
-    assert.strictEqual(app.ui('overview.verify').textContent, view.summary.verify);
+    assert.strictEqual(app.ui('overview.summary.footer').textContent, view.overview_sections.find((section) => section.page_section_id === 'summary').content.footer);
 }));
 
 test('selecting a page shows its detail, and the overview again', () => withView('small', async (app, view) => {
@@ -39,12 +39,13 @@ test('a view with no pages says none and keeps the overview', () => withView('em
 test('a new file starts at the overview', () => withView('small', async (app) => {
     app.click(`explorer.page:${parse('small').pages[0].id}`);
     await app.waitFor(() => app.ui('overview') === null, 'no page');
-    await app.load('predicted');
+    await app.load('sections');
     await app.waitFor(() => app.ui('overview') !== null, 'the new file did not start at the overview');
 }));
 
-test('the predicted badge has its own style, not only its colour', () => withView('predicted', async (app) => {
-    assert.match(app.ui('header.badge').className, /--predicted/);
+test('the header shows the title and no badge', () => withView('small', async (app, view) => {
+    assert.strictEqual(app.ui('header.title').textContent, view.title);
+    assert.strictEqual(app.ui('header.badge'), null);
 }));
 
 test('hostile text is text: no image, no script of the data, no event attribute, no active link, on every page', () => withView('hostile', async (app, view) => {
@@ -126,7 +127,7 @@ test('a second good file starts at the overview, with no copy feedback of the fi
     await app.waitFor(() => app.ui('tests.automation:all.feedback') !== null, 'no feedback');
     app.click(`explorer.page:${view.pages[0].id}`);
     await app.waitFor(() => app.ui('overview') === null, 'no page');
-    await app.load('predicted');
+    await app.load('sections');
     await app.waitFor(() => app.ui('overview') !== null, 'the new file did not start at the overview');
     assert.strictEqual(app.ui('tests.automation:all.feedback'), null);
 }));
@@ -141,7 +142,7 @@ test('the same file loaded again also starts clean', () => withView('small', asy
     assert.strictEqual(app.ui('tests.automation:all.feedback'), null);
 }));
 
-test('there is no top bar: the title and badge open the left column, then the list, then the drop zone; the right column is apart', () => withView('small', async (app, view) => {
+test('there is no top bar: the title opens the left column, then the list, then the drop zone; the right column is apart', () => withView('small', async (app, view) => {
     const side = app.ui('side');
     assert.strictEqual([...app.document.querySelectorAll('header')].filter((element) => !app.ui('main').contains(element)).length, 1);
     assert.ok(side.contains(app.ui('header')));
@@ -156,8 +157,8 @@ test('there is no top bar: the title and badge open the left column, then the li
 }));
 
 test('the drop zone of the left column opens a file too', () => withView('small', async (app) => {
-    app.pick(app.file('predicted.json', JsdomHarness.fixtureText('predicted')));
-    await app.waitFor(() => app.ui('header.title').textContent === parse('predicted').title, 'the zone did not load the file');
+    app.pick(app.file('sections.json', JsdomHarness.fixtureText('sections')));
+    await app.waitFor(() => app.ui('header.title').textContent === parse('sections').title, 'the zone did not load the file');
 }));
 
 test('a file that fails shows its problem on the empty page, with the zone to try another', () => withView('small', async (app) => {

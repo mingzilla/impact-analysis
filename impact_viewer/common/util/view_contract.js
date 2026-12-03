@@ -3,6 +3,17 @@ class ViewContract {
     static YES_NO_UNKNOWN = ['yes', 'no', 'unknown'];
     static ROW_KEYS = ['apis', 'api_tests', 'components', 'ui_tests'];
     static VERDICTS = ['maybe external', 'likely dead', 'not followed'];
+    static STYLES = ['bullets', 'table', 'built_in'];
+    static FIXED_SECTIONS = {
+        summary: 'table',
+        pages_affected: 'built_in',
+        automation_coverage: 'built_in',
+        gaps: 'built_in',
+        tests_to_run: 'built_in',
+        no_known_impact: 'built_in',
+        excluded: 'built_in',
+    };
+    static SECTION_ID = /^[a-z][a-z0-9_]*$/;
 
     static text() { return ['text']; }
     static bool() { return ['bool']; }
@@ -12,9 +23,10 @@ class ViewContract {
     static objOf(fields) { return ['obj', fields]; }
     static optional(spec) { return ['optional', spec]; }
     static int(minimum, maximum) { return ['int', minimum, maximum]; }
+    static any() { return ['any']; }
 
     static spec() {
-        const { text, bool, textOrNull, enumOf, listOf, objOf, optional, int } = ViewContract;
+        const { text, bool, textOrNull, enumOf, listOf, objOf, optional, int, any } = ViewContract;
         const rowFields = Object.fromEntries(ViewContract.ROW_KEYS.map((key) => [key, text()]));
         const coverage = () => enumOf(ViewContract.YES_NO_UNKNOWN);
         const flow = () => objOf({
@@ -25,11 +37,11 @@ class ViewContract {
             color_slots: optional(listOf(int(1, 8))),
         });
         return objOf({
-            contract: enumOf(['5']),
-            badge: enumOf(['actual', 'predicted']),
-            badge_label: text(),
+            contract: enumOf(['6']),
             title: text(),
-            summary: objOf({ counts: listOf(objOf({ label: text(), value: text() })), verify: text(), gaps: listOf(text()) }),
+            references: listOf(objOf({ label: text(), link: textOrNull(), title: textOrNull() }), 0, 8),
+            overview_sections: listOf(objOf({ page_section_id: text(), title: text(), display_style: enumOf(ViewContract.STYLES), is_collapsed: bool(), content: any() })),
+            gaps: listOf(text()),
             row_columns: listOf(enumOf(ViewContract.ROW_KEYS)),
             excluded: listOf(objOf({ file: text(), reason: text(), users: text(), threshold: text() })),
             excluded_help: listOf(objOf({ title: text(), reasons: listOf(objOf({ reason: text(), level: text(), meaning: text() })) })),
@@ -56,14 +68,13 @@ class ViewContract {
                 automation_command: textOrNull(),
                 automation_note: textOrNull(),
             }),
-            method: listOf(objOf({ title: text(), columns: listOf(text()), rows: listOf(listOf(text())) })),
             flows: listOf(flow()),
         });
     }
 
     static problems(data) {
         if (data === null || typeof data !== 'object' || Array.isArray(data)) return [['', 'the file is not an object']];
-        if ('contract' in data && data.contract !== '5') return [['contract', `unsupported contract ${JSON.stringify(data.contract)}`]];
+        if ('contract' in data && data.contract !== '6') return [['contract', `unsupported contract ${JSON.stringify(data.contract)}`]];
         const found = [];
         ViewContract.checkShape(ViewContract.spec(), data, '', found);
         if (found.length === 0) ViewContract.checkReferences(data, found);
@@ -116,6 +127,44 @@ class ViewContract {
         }
     }
 
+    static tableSpec() {
+        const { text, textOrNull, listOf, objOf } = ViewContract;
+        return objOf({ header: listOf(text(), 1), rows: listOf(listOf(text())), footer: textOrNull() });
+    }
+
+    static checkSections(sections, found) {
+        const seen = new Map();
+        sections.forEach((section, index) => {
+            const where = `overview_sections[${index}]`;
+            const identifier = section.page_section_id;
+            const style = section.display_style;
+            if (!ViewContract.SECTION_ID.test(identifier)) found.push([`${where}.page_section_id`, 'must start with a lower case letter and hold only lower case letters, digits and _']);
+            if (seen.has(identifier)) found.push([`${where}.page_section_id`, `duplicate of overview_sections[${seen.get(identifier)}].page_section_id`]);
+            else seen.set(identifier, index);
+            if (section.title === '') found.push([`${where}.title`, 'must not be empty']);
+            const expected = Object.prototype.hasOwnProperty.call(ViewContract.FIXED_SECTIONS, identifier) ? ViewContract.FIXED_SECTIONS[identifier] : null;
+            if (expected !== null && style !== expected) found.push([`${where}.display_style`, `must be ${expected} for ${identifier}`]);
+            if (expected === null && style === 'built_in') found.push([`${where}.display_style`, 'built_in is only for a fixed id']);
+            ViewContract.checkContent(section.content, style, `${where}.content`, found);
+        });
+    }
+
+    static checkContent(content, style, path, found) {
+        if (style === 'built_in') {
+            if (content !== null) found.push([path, 'must be null for built_in']);
+        } else if (style === 'bullets') {
+            ViewContract.checkShape(ViewContract.listOf(ViewContract.text()), content, path, found);
+        } else if (style === 'table') {
+            const before = found.length;
+            ViewContract.checkShape(ViewContract.tableSpec(), content, path, found);
+            if (found.length === before) {
+                content.rows.forEach((row, index) => {
+                    if (row.length !== content.header.length) found.push([`${path}.rows[${index}]`, 'must have as many cells as the header']);
+                });
+            }
+        }
+    }
+
     static checkReferences(data, found) {
         const seen = new Map();
         data.pages.forEach((page, index) => {
@@ -136,6 +185,10 @@ class ViewContract {
             });
         }
         data.flows.forEach((flow, flowIndex) => ViewContract.checkFlow(flow, `flows[${flowIndex}]`, seen, false, found));
+        data.references.forEach((reference, index) => {
+            if (reference.label === '') found.push([`references[${index}].label`, 'must not be empty']);
+        });
+        ViewContract.checkSections(data.overview_sections, found);
     }
 
     static checkFlow(flow, where, ids, ofPage, found) {

@@ -1,28 +1,81 @@
 {
-  "contract": "5",
-  "badge": "actual",
-  "badge_label": "actual changes",
+  "contract": "6",
   "title": "Change 0001 · small fixture",
-  "summary": {
-    "counts": [
-      {
-        "label": "changed files",
-        "value": "4"
-      },
-      {
-        "label": "pages",
-        "value": "3"
-      },
-      {
-        "label": "automation features",
-        "value": "2"
+  "references": [],
+  "overview_sections": [
+    {
+      "page_section_id": "summary",
+      "title": "Summary",
+      "display_style": "table",
+      "is_collapsed": false,
+      "content": {
+        "header": [
+          "Measure",
+          "Value"
+        ],
+        "rows": [
+          [
+            "changed files",
+            "4"
+          ],
+          [
+            "pages",
+            "3"
+          ],
+          [
+            "automation features",
+            "2"
+          ]
+        ],
+        "footer": "Verify: open 3 pages · run 2 automation features"
       }
-    ],
-    "verify": "Verify: open 3 pages · run 2 automation features",
-    "gaps": [
-      "1 route has no caller found"
-    ]
-  },
+    },
+    {
+      "page_section_id": "pages_affected",
+      "title": "Pages affected by the code changes",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    },
+    {
+      "page_section_id": "automation_coverage",
+      "title": "Automation coverage of the affected pages",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    },
+    {
+      "page_section_id": "gaps",
+      "title": "Gaps",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    },
+    {
+      "page_section_id": "tests_to_run",
+      "title": "Automation tests to run",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    },
+    {
+      "page_section_id": "excluded",
+      "title": "Changes excluded from tracing",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    },
+    {
+      "page_section_id": "no_known_impact",
+      "title": "Code changes with no known impact",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    }
+  ],
+  "gaps": [
+    "1 route has no caller found"
+  ],
   "excluded": [],
   "excluded_help": [],
   "untraced": [
@@ -433,21 +486,6 @@
     "api_note": null,
     "automation_note": null
   },
-  "method": [
-    {
-      "title": "1. Changed files to apis",
-      "columns": [
-        "changed",
-        "apis found"
-      ],
-      "rows": [
-        [
-          "4",
-          "5"
-        ]
-      ]
-    }
-  ],
   "row_columns": [
     "apis",
     "api_tests",

@@ -1,28 +1,99 @@
 {
-  "contract": "5",
-  "badge": "actual",
-  "badge_label": "<b>actual</b>",
+  "contract": "6",
   "title": "<img src=x onerror=alert(1)>",
-  "summary": {
-    "counts": [
-      {
-        "label": "changed files",
-        "value": "4"
-      },
-      {
-        "label": "pages",
-        "value": "3"
-      },
-      {
-        "label": "automation features",
-        "value": "2"
+  "references": [
+    {
+      "label": "<b>ref</b> & <script>alert(1)</script>",
+      "link": "javascript:alert(1)",
+      "title": "<img src=x onerror=alert(1)>"
+    },
+    {
+      "label": "ok",
+      "link": "https://example.com/?a=1&b=<2>",
+      "title": null
+    }
+  ],
+  "overview_sections": [
+    {
+      "page_section_id": "how_to_use",
+      "title": "<i>How</i> to use",
+      "display_style": "bullets",
+      "is_collapsed": true,
+      "content": [
+        "<script>alert(1)</script>",
+        "a & b <b>bold</b>",
+        "javascript:alert(1)"
+      ]
+    },
+    {
+      "page_section_id": "summary",
+      "title": "Summary",
+      "display_style": "table",
+      "is_collapsed": false,
+      "content": {
+        "header": [
+          "<th>",
+          "Value"
+        ],
+        "rows": [
+          [
+            "<td>x</td>",
+            "&lt;"
+          ],
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "footer": "<b>footer</b>"
       }
-    ],
-    "verify": "<script>alert(1)</script>",
-    "gaps": [
-      "<img src=x onerror=alert(2)>"
-    ]
-  },
+    },
+    {
+      "page_section_id": "pages_affected",
+      "title": "Pages affected by the code changes",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    },
+    {
+      "page_section_id": "automation_coverage",
+      "title": "Automation coverage of the affected pages",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    },
+    {
+      "page_section_id": "gaps",
+      "title": "Gaps",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    },
+    {
+      "page_section_id": "tests_to_run",
+      "title": "Automation tests to run",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    },
+    {
+      "page_section_id": "excluded",
+      "title": "Changes excluded from tracing",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    },
+    {
+      "page_section_id": "no_known_impact",
+      "title": "Code changes with no known impact",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    }
+  ],
+  "gaps": [
+    "<img src=x onerror=alert(2)>"
+  ],
   "excluded": [],
   "excluded_help": [],
   "untraced": [
@@ -612,21 +683,6 @@
     "api_note": null,
     "automation_note": null
   },
-  "method": [
-    {
-      "title": "<img src=x onerror=alert(12)>",
-      "columns": [
-        "changed",
-        "apis found"
-      ],
-      "rows": [
-        [
-          "<script>alert(13)</script>",
-          "2"
-        ]
-      ]
-    }
-  ],
   "row_columns": [
     "apis",
     "api_tests",

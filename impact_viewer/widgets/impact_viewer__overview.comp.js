@@ -1,47 +1,75 @@
 const impactViewerOverviewHtml = htm.bind(React.createElement);
 
-function impactViewerOverviewSection(id, title, count, children, showCount = true, statement = null) {
+function impactViewerOverviewSection(section, count, children, showCount = true, statement = null) {
     const html = impactViewerOverviewHtml;
-    return html`<section className="impact-viewer__overview__section" data-ui-id=${`overview.${id}`}>
-        <h3 className="impact-viewer__overview__heading">${title}${count === null || !showCount ? null : html` <span className="impact-viewer__overview__count">${count}</span>`}</h3>
-        ${statement === null ? null : html`<p className="impact-viewer__overview__statement" data-ui-id=${`overview.${id}.statement`}>${statement}</p>`}
-        ${count === 0 ? html`<p className="impact-viewer__overview__none">none</p>` : children}
+    const number = count === null || !showCount ? null : html` <span className="impact-viewer__overview__count">${count}</span>`;
+    const statementNode = statement === null ? null : html`<p className="impact-viewer__overview__statement" data-ui-id=${`overview.${section.id}.statement`}>${statement}</p>`;
+    const bodyNode = count === 0 ? html`<p className="impact-viewer__overview__none">none</p>` : children;
+    if (section.collapsed) {
+        return html`<section className="impact-viewer__overview__section" data-ui-id=${`overview.${section.id}`}>
+            <details className="impact-viewer__overview__collapsible" data-ui-id=${`overview.${section.id}.details`}>
+                <summary className="impact-viewer__overview__collapsible-summary" data-ui-id=${`overview.${section.id}.toggle`}>${section.title}${number}</summary>
+                ${statementNode}
+                ${bodyNode}
+            </details>
+        </section>`;
+    }
+    return html`<section className="impact-viewer__overview__section" data-ui-id=${`overview.${section.id}`}>
+        <h3 className="impact-viewer__overview__heading">${section.title}${number}</h3>
+        ${statementNode}
+        ${bodyNode}
     </section>`;
 }
 
-function impactViewerOverviewSummary(mirror) {
+function impactViewerOverviewBullets(section) {
     const html = impactViewerOverviewHtml;
-    return impactViewerOverviewSection('summary', 'Summary', null, html`<div>
-        <table className="impact-viewer__overview__counts" data-ui-id="overview.summary.table"><tbody>${mirror.counts.map((count, index) => html`<tr key=${index}><th scope="row">${count.label}</th><td>${count.value}</td></tr>`)}</tbody></table>
-        <p className="impact-viewer__overview__verify" data-ui-id="overview.verify">${mirror.uiState.verify}</p>
-    </div>`);
+    return impactViewerOverviewSection(section, section.bullets.length, html`<ul className="impact-viewer__overview__bullets" data-ui-id=${`overview.${section.id}.bullets`}>${section.bullets.map((item) => html`<li key=${item.key}>${item.text}</li>`)}</ul>`, false);
 }
 
-function impactViewerOverviewGaps(mirror) {
+function impactViewerOverviewTable(section) {
     const html = impactViewerOverviewHtml;
-    const words = ImpactViewerOverviewWords.SECTIONS.gaps;
+    const table = section.table;
+    return impactViewerOverviewSection(section, null, html`<div>
+        <table className="impact-viewer__overview__counts" data-ui-id=${`overview.${section.id}.table`}>
+            <thead><tr>${table.header.map((cell) => html`<th scope="col" key=${cell.key}>${cell.text}</th>`)}</tr></thead>
+            <tbody>${table.rows.map((row) => html`<tr key=${row.key}>${row.cells.map((cell) => (cell.key === 0 ? html`<th scope="row" key=${cell.key}>${cell.text}</th>` : html`<td key=${cell.key}>${cell.text}</td>`))}</tr>`)}</tbody>
+        </table>
+        ${table.footer === null ? null : html`<p className="impact-viewer__overview__verify" data-ui-id=${`overview.${section.id}.footer`}>${table.footer}</p>`}
+    </div>`, false);
+}
+
+function impactViewerOverviewReferences(mirror) {
+    const html = impactViewerOverviewHtml;
+    if (mirror.references.length === 0) return null;
+    return html`<ul className="impact-viewer__overview__references" data-ui-id="overview.references">${mirror.references.map((reference) => html`<li key=${reference.key}>${reference.link === null
+        ? html`<span className="impact-viewer__overview__reference" title=${reference.title} data-ui-id=${`overview.references.${reference.key}`}>${reference.label}</span>`
+        : html`<a className="impact-viewer__overview__reference" href=${reference.link} target="_blank" rel="noopener noreferrer" title=${reference.title} data-ui-id=${`overview.references.${reference.key}`}>${reference.label}</a>`}</li>`)}</ul>`;
+}
+
+function impactViewerOverviewGaps(section, mirror) {
+    const html = impactViewerOverviewHtml;
     if (mirror.uiState.gapCount === 0) return null;
-    return impactViewerOverviewSection('gaps', words.title, mirror.uiState.gapCount, html`<ul className="impact-viewer__overview__gaps">${mirror.gaps.map((gap) => html`<li key=${gap.key}>${gap.text}</li>`)}</ul>`, true, words.statement);
+    return impactViewerOverviewSection(section, mirror.uiState.gapCount, html`<ul className="impact-viewer__overview__gaps">${mirror.gaps.map((gap) => html`<li key=${gap.key}>${gap.text}</li>`)}</ul>`, true, ImpactViewerOverviewWords.STATEMENTS.gaps);
 }
 
-function impactViewerOverviewUntraced(mirror) {
+function impactViewerOverviewUntraced(section, mirror) {
     const html = impactViewerOverviewHtml;
     const words = ImpactViewerOverviewWords;
-    return impactViewerOverviewSection('untraced', words.SECTIONS.untraced.title, mirror.uiState.untracedCount, html`<div>
-    <dl className="impact-viewer__overview__verdicts" data-ui-id="overview.untraced.verdicts">${words.VERDICTS.map(([verdict, meaning]) => html`<div key=${verdict}><dt>${verdict}</dt><dd>${meaning}</dd></div>`)}</dl>
+    return impactViewerOverviewSection(section, mirror.uiState.untracedCount, html`<div>
+    <dl className="impact-viewer__overview__verdicts" data-ui-id="overview.no_known_impact.verdicts">${words.VERDICTS.map(([verdict, meaning]) => html`<div key=${verdict}><dt>${verdict}</dt><dd>${meaning}</dd></div>`)}</dl>
     <table className="impact-viewer__overview__table">
         <thead><tr><th>file</th><th>verdict</th><th>reason</th></tr></thead>
         <tbody>${mirror.untracedRows.map((row) => html`<tr key=${row.key}>
             <td className="impact-viewer__overview__file">${row.file}</td>
             <td><span className=${`impact-viewer__overview__verdict impact-viewer__overview__verdict--${row.modifier}`}>${row.verdict}</span></td>
             <td>${row.reason}</td></tr>`)}</tbody>
-    </table></div>`, true, words.SECTIONS.untraced.statement);
+    </table></div>`, true, words.STATEMENTS.no_known_impact);
 }
 
-function impactViewerOverviewExcluded(mirror) {
+function impactViewerOverviewExcluded(section, mirror) {
     const html = impactViewerOverviewHtml;
     const words = ImpactViewerOverviewWords;
-    return impactViewerOverviewSection('excluded', words.SECTIONS.excluded.title, mirror.uiState.excludedCount, html`<div>
+    return impactViewerOverviewSection(section, mirror.uiState.excludedCount, html`<div>
     <table className="impact-viewer__overview__table" data-ui-id="overview.excluded.table">
         <thead><tr>${words.EXCLUDED_COLUMNS.map((column) => html`<th key=${column}>${column}</th>`)}</tr></thead>
         <tbody>${mirror.excludedRows.map((row) => html`<tr key=${row.key}>
@@ -57,22 +85,27 @@ function impactViewerOverviewExcluded(mirror) {
             <tbody>${help.reasons.map((reason) => html`<tr key=${reason.key}><td>${reason.reason}</td><td>${reason.level}</td><td>${reason.meaning}</td></tr>`)}</tbody>
         </table>
     </details>`)}
-    </div>`, true, words.SECTIONS.excluded.statement);
+    </div>`, true, words.STATEMENTS.excluded);
 }
 
-function impactViewerOverviewMethod(mirror) {
+function impactViewerOverviewBuiltIn(section, mirror, guard, context, onPage) {
     const html = impactViewerOverviewHtml;
-    return html`<section className="impact-viewer__overview__section" data-ui-id="overview.method">
-        <details className="impact-viewer__overview__method">
-            <summary className="impact-viewer__overview__method-summary" data-ui-id="overview.method.toggle">${ImpactViewerOverviewWords.SECTIONS.method.title}</summary>
-            ${mirror.uiState.methodCount === 0 ? html`<p className="impact-viewer__overview__none">none</p>` : mirror.methods.map((table) => html`<div key=${table.key}>
-                <h4 className="impact-viewer__overview__method-title">${table.title}</h4>
-                <table className="impact-viewer__overview__table">
-                    <thead><tr>${table.columns.map((column) => html`<th key=${column.key}>${column.text}</th>`)}</tr></thead>
-                    <tbody>${table.rows.map((row) => html`<tr key=${row.key}>${row.cells.map((cell) => html`<td key=${cell.key}>${cell.text}</td>`)}</tr>`)}</tbody>
-                </table></div>`)}
-        </details>
-    </section>`;
+    const statements = ImpactViewerOverviewWords.STATEMENTS;
+    if (section.id === 'pages_affected') {
+        return impactViewerOverviewSection(section, mirror.uiState.flowCount, html`<div className="impact-viewer__overview__charts">${guard.flows.map((flow, index) => html`<${ImpactViewerFlowComp} key=${index} index=${index} flow=${flow} onPage=${onPage} />`)}</div>`, false, statements.pages_affected);
+    }
+    if (section.id === 'automation_coverage') return impactViewerOverviewSection(section, null, html`<${ImpactViewerOverviewPageTableComp} context=${context} />`, false, statements.automation_coverage);
+    if (section.id === 'tests_to_run') return impactViewerOverviewSection(section, null, html`<${ImpactViewerOverviewTestsComp} context=${context} />`, false, statements.tests_to_run);
+    if (section.id === 'gaps') return impactViewerOverviewGaps(section, mirror);
+    if (section.id === 'excluded') return impactViewerOverviewExcluded(section, mirror);
+    if (section.id === 'no_known_impact') return impactViewerOverviewUntraced(section, mirror);
+    return null;
+}
+
+function impactViewerOverviewDraw(section, mirror, guard, context, onPage) {
+    if (section.style === 'bullets') return impactViewerOverviewBullets(section);
+    if (section.style === 'table') return impactViewerOverviewTable(section);
+    return impactViewerOverviewBuiltIn(section, mirror, guard, context, onPage);
 }
 
 function ImpactViewerOverviewComp({ context }) {
@@ -80,26 +113,13 @@ function ImpactViewerOverviewComp({ context }) {
     const guard = useGuard(context, ImpactViewerOverviewGuard, null, {});
     const mirror = React.useMemo(() => (guard ? ImpactViewerOverviewDataMirror.from(guard) : null), [guard]);
     if (guard === null) return null;
-    const sections = ImpactViewerOverviewWords.SECTIONS;
     const onPage = (pageId) => context.store.patchActiveItems('impactViewerStoreData', { selected: ImpactViewerActiveItems.pageKey(pageId) });
     return html`<article className="impact-viewer__overview" data-ui-id="overview">
-        <h2 className="impact-viewer__overview__title">Overview</h2>
-        ${impactViewerOverviewSummary(mirror)}
-        ${impactViewerOverviewSection('charts', sections.charts.title, mirror.uiState.flowCount, html`<div className="impact-viewer__overview__charts">${guard.flows.map((flow, index) => html`<${ImpactViewerFlowComp} key=${index} index=${index} flow=${flow} onPage=${onPage} />`)}</div>`, false, sections.charts.statement)}
-        <section className="impact-viewer__overview__section" data-ui-id="overview.pages">
-            <h3 className="impact-viewer__overview__heading">${sections.pages.title}</h3>
-            <p className="impact-viewer__overview__statement" data-ui-id="overview.pages.statement">${sections.pages.statement}</p>
-            <${ImpactViewerOverviewPageTableComp} context=${context} />
-        </section>
-        ${impactViewerOverviewGaps(mirror)}
-        <section className="impact-viewer__overview__section" data-ui-id="overview.tests">
-            <h3 className="impact-viewer__overview__heading">${sections.tests.title}</h3>
-            <p className="impact-viewer__overview__statement" data-ui-id="overview.tests.statement">${sections.tests.statement}</p>
-            <${ImpactViewerOverviewTestsComp} context=${context} />
-        </section>
-        ${impactViewerOverviewExcluded(mirror)}
-        ${impactViewerOverviewUntraced(mirror)}
-        ${impactViewerOverviewMethod(mirror)}
+        <div className="impact-viewer__overview__title-row" data-ui-id="overview.title-row">
+            <h2 className="impact-viewer__overview__title">Overview</h2>
+            ${impactViewerOverviewReferences(mirror)}
+        </div>
+        ${mirror.sections.map((section) => html`<${React.Fragment} key=${section.key}>${impactViewerOverviewDraw(section, mirror, guard, context, onPage)}<//>`)}
     </article>`;
 }
 

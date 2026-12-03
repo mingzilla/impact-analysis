@@ -1,4 +1,5 @@
 import re
+from urllib.parse import quote
 
 
 class ViewOverviewMd:
@@ -18,6 +19,7 @@ class ViewOverviewMd:
     ]
     ROW_LABELS = {"apis": "APIs", "api_tests": "API tests", "components": "Affects: Components", "ui_tests": "UI tests"}
     CHANGED = " (changed)"
+    LINK_SAFE = ":/?#@!$&'*+,;=%~-._"
 
     @staticmethod
     def text(value):
@@ -42,31 +44,48 @@ class ViewOverviewMd:
         return out + ["| " + " | ".join(ViewOverviewMd.cell(c) for c in row) + " |" for row in rows]
 
     @staticmethod
-    def heading(key):
-        title, statement = ViewOverviewMd.SECTIONS[key]
-        return [f"## {title}", "", statement, ""]
+    def heading(key, title):
+        return [f"## {ViewOverviewMd.text(title)}", "", ViewOverviewMd.SECTIONS[key][1], ""]
+
+    BUILT_IN = {"pages_affected": "charts", "automation_coverage": "pages", "gaps": "gaps", "tests_to_run": "tests", "excluded": "excluded", "no_known_impact": "untraced"}
 
     @staticmethod
     def render(view):
         text = ViewOverviewMd.text
-        out = [f"# {text(view['title'])}", "", f"Badge: {text(view['badge_label'])}", ""]
-        out += ViewOverviewMd.summary(view)
-        out += ViewOverviewMd.charts(view)
-        out += ViewOverviewMd.pages(view)
-        out += ViewOverviewMd.gaps(view)
-        out += ViewOverviewMd.tests(view)
-        out += ViewOverviewMd.excluded(view)
-        out += ViewOverviewMd.untraced(view)
+        out = [f"# {text(view['title'])}", ""]
+        out += ViewOverviewMd.references(view)
+        for section in view["overview_sections"]:
+            out += ViewOverviewMd.section(view, section)
         return "\n".join(out).rstrip("\n") + "\n"
 
     @staticmethod
-    def summary(view):
-        rows = [[count["label"], count["value"]] for count in view["summary"]["counts"]]
-        return ["## Summary", ""] + ViewOverviewMd.table(["", ""], rows) + ["", ViewOverviewMd.text(view["summary"]["verify"]), ""]
+    def references(view):
+        links = [ViewOverviewMd.reference(item) for item in view["references"]]
+        return [" · ".join(links), ""] if links else []
 
     @staticmethod
-    def charts(view):
-        out = ViewOverviewMd.heading("charts")
+    def reference(item):
+        label = ViewOverviewMd.text(item["label"])
+        link = item["link"]
+        if isinstance(link, str) and re.match(r"https?://", link):
+            return f"[{label}]({quote(link, safe=ViewOverviewMd.LINK_SAFE)})"
+        return label
+
+    @staticmethod
+    def section(view, section):
+        style, title = section["display_style"], section["title"]
+        if style == "bullets":
+            return [f"## {ViewOverviewMd.text(title)}", ""] + [f"- {ViewOverviewMd.text(line)}" for line in section["content"]] + [""]
+        if style == "table":
+            content = section["content"]
+            out = [f"## {ViewOverviewMd.text(title)}", ""] + ViewOverviewMd.table(content["header"], content["rows"])
+            return out + (["", ViewOverviewMd.text(content["footer"])] if content["footer"] is not None else []) + [""]
+        key = ViewOverviewMd.BUILT_IN[section["page_section_id"]]
+        return getattr(ViewOverviewMd, key)(view, title)
+
+    @staticmethod
+    def charts(view, title):
+        out = ViewOverviewMd.heading("charts", title)
         if not view["flows"]:
             return out + ["none", ""]
         for flow in view["flows"]:
@@ -123,21 +142,21 @@ class ViewOverviewMd:
         return sum(1 for node in flow["nodes"] if node["id"] not in linked)
 
     @staticmethod
-    def pages(view):
+    def pages(view, title):
         keys = view["row_columns"]
         columns = [ViewOverviewMd.ROW_LABELS.get(key, key) for key in keys] + ["Affects: Pages", "Automation Coverage"]
         rows = [[page["row"][key] for key in keys] + [page["name"], page["coverage"]] for page in view["pages"]]
-        return ViewOverviewMd.heading("pages") + ViewOverviewMd.table(columns, rows) + [""]
+        return ViewOverviewMd.heading("pages", title) + ViewOverviewMd.table(columns, rows) + [""]
 
     @staticmethod
-    def gaps(view):
-        notes = view["summary"]["gaps"]
-        return ViewOverviewMd.heading("gaps") + [f"- {ViewOverviewMd.text(note)}" for note in notes] + [""] if notes else []
+    def gaps(view, title):
+        notes = view["gaps"]
+        return ViewOverviewMd.heading("gaps", title) + [f"- {ViewOverviewMd.text(note)}" for note in notes] + [""] if notes else []
 
     @staticmethod
-    def tests(view):
+    def tests(view, title):
         tests = view["tests"]
-        out = ViewOverviewMd.heading("tests")
+        out = ViewOverviewMd.heading("tests", title)
         for title, kind in (("Automation tests", "automation"), ("Api tests", "api")):
             command, note = tests[f"{kind}_command"], tests[f"{kind}_note"]
             out += [f"### {title} ({len(tests[kind])})", ""]
@@ -147,15 +166,15 @@ class ViewOverviewMd:
         return out
 
     @staticmethod
-    def excluded(view):
+    def excluded(view, title):
         rows = [[item["file"], item["reason"], item["users"], item["threshold"]] for item in view["excluded"]]
-        out = ViewOverviewMd.heading("excluded") + ViewOverviewMd.table(["File", "Why it is file level", "Used by (files)", "Threshold"], rows) + [""]
+        out = ViewOverviewMd.heading("excluded", title) + ViewOverviewMd.table(["File", "Why it is file level", "Used by (files)", "Threshold"], rows) + [""]
         for help in view["excluded_help"]:
             out += [f"### {ViewOverviewMd.text(help['title'])}", ""] + ViewOverviewMd.table(["Reason", "Level", "Meaning"], [[r["reason"], r["level"], r["meaning"]] for r in help["reasons"]]) + [""]
         return out
 
     @staticmethod
-    def untraced(view):
+    def untraced(view, title):
         rows = [[item["file"], item["verdict"], item["reason"]] for item in view["untraced"]]
         legend = [f"- {verdict}: {meaning}" for verdict, meaning in ViewOverviewMd.VERDICTS]
-        return ViewOverviewMd.heading("untraced") + legend + [""] + ViewOverviewMd.table(["file", "verdict", "reason"], rows) + [""]
+        return ViewOverviewMd.heading("untraced", title) + legend + [""] + ViewOverviewMd.table(["file", "verdict", "reason"], rows) + [""]

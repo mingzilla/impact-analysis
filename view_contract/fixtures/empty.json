@@ -1,13 +1,66 @@
 {
-  "contract": "5",
-  "badge": "predicted",
-  "badge_label": "predicted from ticket",
+  "contract": "6",
   "title": "nothing reached",
-  "summary": {
-    "counts": [],
-    "verify": "Verify: nothing to open",
-    "gaps": []
-  },
+  "references": [],
+  "overview_sections": [
+    {
+      "page_section_id": "summary",
+      "title": "Summary",
+      "display_style": "table",
+      "is_collapsed": false,
+      "content": {
+        "header": [
+          "Measure",
+          "Value"
+        ],
+        "rows": [],
+        "footer": "Verify: nothing to open"
+      }
+    },
+    {
+      "page_section_id": "pages_affected",
+      "title": "Pages affected by the code changes",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    },
+    {
+      "page_section_id": "automation_coverage",
+      "title": "Automation coverage of the affected pages",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    },
+    {
+      "page_section_id": "gaps",
+      "title": "Gaps",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    },
+    {
+      "page_section_id": "tests_to_run",
+      "title": "Automation tests to run",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    },
+    {
+      "page_section_id": "excluded",
+      "title": "Changes excluded from tracing",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    },
+    {
+      "page_section_id": "no_known_impact",
+      "title": "Code changes with no known impact",
+      "display_style": "built_in",
+      "is_collapsed": false,
+      "content": null
+    }
+  ],
+  "gaps": [],
   "excluded": [],
   "excluded_help": [],
   "untraced": [],
@@ -20,7 +73,6 @@
     "api_note": null,
     "automation_note": null
   },
-  "method": [],
   "row_columns": [
     "apis",
     "api_tests",
